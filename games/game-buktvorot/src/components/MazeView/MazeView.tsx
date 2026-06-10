@@ -1,8 +1,13 @@
-import type { DirectionQueues } from '../../types';
+import type { MazeGrid } from '../../lib/maze/types';
+import type { Direction, DirectionQueues, Position } from '../../types';
+import { CORE_LOOP_FINISH } from '../../lib/maze/fixtures/coreLoopMaze';
 
 export interface MazeViewProps {
+  grid: MazeGrid;
+  position: Position;
   hints: DirectionQueues;
-  bumpDirection?: 'up' | 'down' | 'left' | 'right' | null;
+  finishPosition?: Position;
+  bumpDirection?: Direction | null;
 }
 
 const HINT_POSITION: Record<keyof DirectionQueues, string> = {
@@ -12,35 +17,76 @@ const HINT_POSITION: Record<keyof DirectionQueues, string> = {
   right: '-right-8 top-1/2 -translate-y-1/2',
 };
 
-export function MazeView({ hints, bumpDirection = null }: MazeViewProps) {
+export function MazeView({
+  grid,
+  position,
+  hints,
+  finishPosition = CORE_LOOP_FINISH,
+  bumpDirection = null,
+}: MazeViewProps) {
+  const cols = grid[0]?.length ?? 0;
+
   return (
     <div
-      className="relative mx-auto aspect-square w-full max-w-md rounded-xl border-4 border-maze-wall bg-maze-floor p-4"
+      className="relative mx-auto w-full max-w-md rounded-xl border-4 border-maze-wall bg-maze-floor p-2"
       data-testid="maze-view"
     >
-      <div className="absolute right-4 top-4 text-3xl text-maze-finish" aria-label="Финиш">
-        ★
-      </div>
-
       <div
-        className={`absolute left-8 top-8 transition-transform ${bumpDirection === 'up' ? '-translate-y-1' : ''} ${bumpDirection === 'down' ? 'translate-y-1' : ''} ${bumpDirection === 'left' ? '-translate-x-1' : ''} ${bumpDirection === 'right' ? 'translate-x-1' : ''}`}
+        className="grid gap-0.5"
+        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
       >
-        <div className="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-maze-player bg-blue-100 text-xl font-bold">
-          ✕
-          {(Object.keys(hints) as (keyof DirectionQueues)[]).map((dir) => (
-            <span
-              key={dir}
-              className={`absolute text-sm font-bold text-slate-700 ${HINT_POSITION[dir]}`}
-            >
-              {hints[dir][0]}
-            </span>
-          ))}
-        </div>
-      </div>
+        {grid.map((row, y) =>
+          row.map((cell, x) => {
+            const isPlayer = position.x === x && position.y === y;
+            const isFinish = finishPosition.x === x && finishPosition.y === y;
 
-      <p className="absolute bottom-2 left-2 text-sm text-slate-500">
-        Scaffold: лабиринт появится в spec procedural-maze
-      </p>
+            return (
+              <div
+                key={`${x}-${y}`}
+                className={`relative aspect-square ${
+                  cell === 'wall' ? 'bg-maze-wall' : 'bg-white'
+                }`}
+              >
+                {isFinish && (
+                  <span
+                    className="absolute inset-0 flex items-center justify-center text-2xl text-maze-finish"
+                    aria-label="Финиш"
+                  >
+                    ★
+                  </span>
+                )}
+                {isPlayer && (
+                  <div
+                    className={`absolute inset-0.5 flex items-center justify-center transition-transform ${
+                      bumpDirection === 'up'
+                        ? '-translate-y-1'
+                        : bumpDirection === 'down'
+                          ? 'translate-y-1'
+                          : bumpDirection === 'left'
+                            ? '-translate-x-1'
+                            : bumpDirection === 'right'
+                              ? 'translate-x-1'
+                              : ''
+                    }`}
+                  >
+                    <div className="relative flex h-full w-full items-center justify-center rounded-full border-2 border-maze-player bg-blue-100 text-lg font-bold">
+                      ✕
+                      {(Object.keys(hints) as (keyof DirectionQueues)[]).map((dir) => (
+                        <span
+                          key={dir}
+                          className={`absolute text-xs font-bold text-slate-700 ${HINT_POSITION[dir]}`}
+                        >
+                          {hints[dir][0]}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          }),
+        )}
+      </div>
     </div>
   );
 }

@@ -1,12 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { CORE_LOOP_MAZE, CORE_LOOP_START } from '../../lib/maze/fixtures/coreLoopMaze';
+import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
 import { MazeView } from './MazeView';
-
-const hints = {
-  up: ['Ф', 'В', 'Ф'],
-  down: ['Д', 'Ж', 'Д'],
-  left: ['Ы', 'П', 'Р'],
-  right: ['А', 'О', 'Л'],
-};
 
 const meta: Meta<typeof MazeView> = {
   title: 'Components/MazeView',
@@ -17,5 +12,15 @@ const meta: Meta<typeof MazeView> = {
 export default meta;
 type Story = StoryObj<typeof MazeView>;
 
-export const Playing: Story = { args: { hints } };
-export const BumpWall: Story = { args: { hints, bumpDirection: 'right' } };
+const baseArgs = {
+  grid: CORE_LOOP_MAZE,
+  position: CORE_LOOP_START,
+  hints: INITIAL_QUEUES,
+};
+
+export const Playing: Story = { args: baseArgs };
+
+export const BumpUp: Story = { args: { ...baseArgs, bumpDirection: 'up' as const } };
+export const BumpRight: Story = { args: { ...baseArgs, bumpDirection: 'right' as const } };
+export const BumpDown: Story = { args: { ...baseArgs, bumpDirection: 'down' as const } };
+export const BumpLeft: Story = { args: { ...baseArgs, bumpDirection: 'left' as const } };

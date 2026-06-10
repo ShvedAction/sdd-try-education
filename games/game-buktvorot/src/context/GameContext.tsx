@@ -2,7 +2,7 @@ import { useMachine } from '@xstate/react';
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { gameMachine } from '../machines/gameMachine';
 import { mapKeyToChar } from '../lib/keyboard/mapKeyToChar';
-import type { GameProps, GameContextValue } from '../types';
+import type { GameProps, GameContextValue, GameStatus } from '../types';
 
 interface GameContextState extends GameContextValue {
   sendStart: () => void;
@@ -11,11 +11,20 @@ interface GameContextState extends GameContextValue {
 
 const GameContext = createContext<GameContextState | null>(null);
 
+function statusFromState(state: ReturnType<typeof useMachine<typeof gameMachine>>[0]): GameStatus {
+  if (state.matches('idle')) return 'idle';
+  if (state.matches('inputBlocked')) return 'inputBlocked';
+  if (state.matches('lost')) return 'lost';
+  if (state.matches('won')) return 'won';
+  return 'playing';
+}
+
 export function GameProvider({
   children,
   onProgress,
 }: GameProps & { children: ReactNode }) {
   const [state, send] = useMachine(gameMachine);
+  const status = statusFromState(state);
   const isPlaying = state.matches('playing');
 
   useEffect(() => {
@@ -24,6 +33,7 @@ export function GameProvider({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
       if (!isPlaying) return;
       const char = mapKeyToChar(e.code);
       if (!char) return;
@@ -36,10 +46,12 @@ export function GameProvider({
   }, [send, isPlaying]);
 
   const value: GameContextState = {
-    status: state.context.status,
+    status,
     lives: state.context.lives,
+    position: state.context.position,
     queues: state.context.queues,
     hints: state.context.queues,
+    bumpDirection: state.context.bumpDirection,
     message: state.context.message,
     sendStart: () => send({ type: 'START' }),
     sendRetry: () => send({ type: 'RETRY' }),

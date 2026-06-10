@@ -19,9 +19,16 @@
 | Path | Responsibility |
 |------|----------------|
 | `src/machines/gameMachine.ts` | States: playing, inputBlocked, won, lost |
-| `src/lib/maze/generateMaze.ts` | Procedural maze from seed |
-| `src/lib/maze/collision.ts` | canMove, isWall |
-| `src/lib/queues/shiftQueue.ts` | Consume head, advance queue |
+| `src/lib/maze/fixtures/coreLoopMaze.ts` | Fixed 7×7 maze (spec 001) |
+| `src/lib/maze/fixtures/coreLoopQueues.ts` | Initial queues, refill sequences |
+| `src/lib/maze/generateMaze.ts` | Procedural maze from seed (US-006) |
+| `src/lib/maze/collision.ts` | canMove, nextPosition |
+| `src/lib/game/resolveKeyPress.ts` | Key → move/bump/wrong/ignore |
+| `src/lib/game/createInitialContext.ts` | START/RETRY reset |
+| `src/lib/queues/shiftQueue.ts` | Low-level queue slice |
+| `src/lib/queues/crossQueueRule.ts` | Cross-queue letter invariant |
+| `src/lib/queues/shiftQueueWithRefill.ts` | Shift + refill with rule |
+| `src/lib/queues/pickNextLetter.ts` | Next letter from pool/sequence |
 | `src/lib/keyboard/mapKeyToChar.ts` | ЙЦУКЕН key → char |
 | `src/components/MazeView/` | Grid, player, hints, finish |
 | `src/components/ControlMap/` | Four direction queues UI |
@@ -37,13 +44,14 @@ type GameEvent =
   | { type: 'NEXT_LEVEL' };
 ```
 
-## Data flow
+## Data flow (spec 001)
 
-1. `KEY_PRESSED` → match against 4 queue heads
-2. Match + no wall → `move` + `shiftQueue` for that direction
-3. Match + wall → `bump` (no life)
-4. No match → `wrongKey` → decrement life, `inputBlocked` 1s
-5. On finish cell → `won`
+1. `mapKeyToChar` → `KEY_PRESSED` (playing only, no key repeat)
+2. `resolveKeyPress` → match head, `canMove`
+3. Move → `shiftQueueWithRefill` (cross-queue rule) + position update
+4. Bump → `bumpDirection` 300ms, no life/position change
+5. Wrong → `lives--`, `inputBlocked` 1s → playing or `lost`
+6. On finish cell → `won` (spec 002)
 
 ## Procedural maze
 

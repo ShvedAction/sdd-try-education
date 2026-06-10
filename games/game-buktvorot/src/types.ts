@@ -14,6 +14,13 @@ export interface DirectionQueues {
   right: string[];
 }
 
+export interface RefillCursors {
+  up: number;
+  down: number;
+  left: number;
+  right: number;
+}
+
 export interface GameProgress {
   level: number;
   lives: number;
@@ -35,7 +42,9 @@ export interface GameProps {
 export interface GameContextValue {
   status: GameStatus;
   lives: number;
+  position: Position;
   queues: DirectionQueues;
   hints: DirectionQueues;
+  bumpDirection: Direction | null;
   message: string;
 }

@@ -1,68 +1,138 @@
 import { assign, setup } from 'xstate';
-import type { DirectionQueues, GameStatus } from '../types';
+import { createInitialContext } from '../lib/game/createInitialContext';
+import { resolveKeyPress } from '../lib/game/resolveKeyPress';
+import { nextPosition } from '../lib/maze/collision';
+import { LETTER_POOL, REFILL_SEQUENCES } from '../lib/maze/fixtures/coreLoopQueues';
+import { applyShiftWithRefill } from '../lib/queues/shiftQueueWithRefill';
+import type { Direction, DirectionQueues, GameStatus, Position, RefillCursors } from '../types';
+import type { MazeGrid } from '../lib/maze/types';
 
 export interface GameMachineContext {
   status: GameStatus;
   lives: number;
+  position: Position;
   queues: DirectionQueues;
+  refillCursors: RefillCursors;
+  grid: MazeGrid;
+  bumpDirection: Direction | null;
   message: string;
 }
 
 export type GameMachineEvent =
   | { type: 'START' }
   | { type: 'KEY_PRESSED'; char: string }
-  | { type: 'RETRY' }
-  | { type: 'INPUT_UNBLOCKED' };
+  | { type: 'RETRY' };
 
-const INITIAL_QUEUES: DirectionQueues = {
-  up: ['Ф', 'В', 'Ф'],
-  down: ['Д', 'Ж', 'Д'],
-  left: ['Ы', 'П', 'Р'],
-  right: ['А', 'О', 'Л'],
-};
+function evaluateKeyPress(context: GameMachineContext, char: string) {
+  return resolveKeyPress(char, context.queues, context.position, context.grid);
+}
 
 export const gameMachine = setup({
   types: {
     context: {} as GameMachineContext,
     events: {} as GameMachineEvent,
   },
+  guards: {
+    isMove: ({ context, event }) =>
+      event.type === 'KEY_PRESSED' && evaluateKeyPress(context, event.char).type === 'move',
+    isBump: ({ context, event }) =>
+      event.type === 'KEY_PRESSED' && evaluateKeyPress(context, event.char).type === 'bump',
+    isWrong: ({ context, event }) =>
+      event.type === 'KEY_PRESSED' && evaluateKeyPress(context, event.char).type === 'wrong',
+    hasLivesAfterWrong: ({ context }) => context.lives > 0,
+    hasBump: ({ context }) => context.bumpDirection !== null,
+  },
 }).createMachine({
   id: 'game',
   initial: 'idle',
   context: {
-    status: 'idle',
-    lives: 3,
-    queues: INITIAL_QUEUES,
-    message: 'Нажми «Старт» и печатай буквы направлений',
+    ...createInitialContext('idle', 'Нажми «Старт» и печатай буквы направлений'),
   },
   states: {
     idle: {
       on: {
         START: {
           target: 'playing',
-          actions: assign({
-            status: 'playing',
-            message: 'Печатай буквы, чтобы двигаться',
-          }),
+          actions: assign(() => createInitialContext('playing')),
         },
       },
     },
     playing: {
       on: {
-        KEY_PRESSED: {
-          // Game rules implemented in specs/001-core-movement
-          actions: assign({
-            message: ({ event }) => `Получена буква: ${event.char} (логика в spec)`,
-          }),
+        KEY_PRESSED: [
+          {
+            guard: 'isMove',
+            actions: assign(({ context, event }) => {
+              if (event.type !== 'KEY_PRESSED') return {};
+              const { direction } = evaluateKeyPress(context, event.char);
+              if (!direction) return {};
+              const { queues, refillCursors } = applyShiftWithRefill(
+                context.queues,
+                context.refillCursors,
+                direction,
+                REFILL_SEQUENCES,
+                LETTER_POOL,
+              );
+              return {
+                position: nextPosition(context.position, direction),
+                queues,
+                refillCursors,
+                bumpDirection: null,
+                message: 'Так держать!',
+              };
+            }),
+          },
+          {
+            guard: 'isBump',
+            actions: assign(({ context, event }) => {
+              if (event.type !== 'KEY_PRESSED') return {};
+              const { direction } = evaluateKeyPress(context, event.char);
+              return {
+                bumpDirection: direction ?? null,
+                message: 'Там стена — попробуй другое направление',
+              };
+            }),
+          },
+          {
+            guard: 'isWrong',
+            actions: assign({
+              lives: ({ context }) => context.lives - 1,
+              message: 'Ой, не та буква',
+              status: 'inputBlocked',
+            }),
+            target: 'inputBlocked',
+          },
+        ],
+      },
+      after: {
+        300: {
+          guard: 'hasBump',
+          actions: assign({ bumpDirection: null }),
         },
       },
     },
     inputBlocked: {
+      on: {
+        KEY_PRESSED: {},
+      },
       after: {
-        1000: {
-          target: 'playing',
-          actions: assign({ status: 'playing', message: 'Попробуй ещё' }),
-        },
+        1000: [
+          {
+            guard: 'hasLivesAfterWrong',
+            target: 'playing',
+            actions: assign({
+              status: 'playing',
+              message: 'Попробуй ещё',
+            }),
+          },
+          {
+            target: 'lost',
+            actions: assign({
+              status: 'lost',
+              message: 'Не сдался — нажми «Попробовать снова»!',
+            }),
+          },
+        ],
       },
     },
     won: { type: 'final' },
@@ -70,12 +140,9 @@ export const gameMachine = setup({
       on: {
         RETRY: {
           target: 'playing',
-          actions: assign({
-            lives: 3,
-            status: 'playing',
-            queues: INITIAL_QUEUES,
-            message: 'Поехали снова!',
-          }),
+          actions: assign(() =>
+            createInitialContext('playing', 'Поехали снова!'),
+          ),
         },
       },
     },
