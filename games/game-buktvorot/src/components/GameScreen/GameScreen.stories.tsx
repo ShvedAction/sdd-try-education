@@ -52,7 +52,35 @@ export const InputBlocked: Story = {
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}
-      message="Ой, не та буква"
+      message="«Я» — попробуй букву с карты"
+    />
+  ),
+};
+
+export const MoveFeedback: Story = {
+  render: () => (
+    <GameScreenView
+      status="playing"
+      lives={3}
+      position={{ x: 2, y: 1 }}
+      queues={INITIAL_QUEUES}
+      hints={INITIAL_QUEUES}
+      bumpDirection={null}
+      message="«А» → вправо"
+    />
+  ),
+};
+
+export const BumpFeedback: Story = {
+  render: () => (
+    <GameScreenView
+      status="playing"
+      lives={3}
+      position={CORE_LOOP_START}
+      queues={INITIAL_QUEUES}
+      hints={INITIAL_QUEUES}
+      bumpDirection="up"
+      message="«Ф» — стена вверх"
     />
   ),
 };

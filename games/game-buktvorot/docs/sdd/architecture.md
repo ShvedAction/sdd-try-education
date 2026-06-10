@@ -31,7 +31,8 @@
 | `src/lib/queues/pickNextLetter.ts` | Next letter from pool/sequence |
 | `src/lib/keyboard/mapKeyToChar.ts` | ЙЦУКЕН key → char |
 | `src/components/MazeView/` | Grid, player, hints, finish |
-| `src/components/ControlMap/` | Four direction queues UI |
+| `src/components/ControlMap/` | Four direction queues UI (CSS Modules) |
+| `src/components/DirectionHints/` | Overlay hints above player |
 | `src/context/GameContext.tsx` | Provider + `useGame()` |
 | `src/Game.tsx` | Root export for orchestrator |
 
@@ -72,3 +73,4 @@ export type { GameProps, GameProgress } from './types';
 - [0002-game-state-machine.md](../adr/0002-game-state-machine.md)
 - [0003-procedural-maze-mvp.md](../adr/0003-procedural-maze-mvp.md)
 - [0004-testing-strategy.md](../adr/0004-testing-strategy.md)
+- [0005-styling-approach.md](../adr/0005-styling-approach.md)

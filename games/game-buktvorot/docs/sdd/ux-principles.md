@@ -19,9 +19,9 @@
 
 | Событие | UX |
 |---------|-----|
-| Верный шаг | Лёгкая анимация движения |
-| Стена | Короткий bump / shake персонажа в сторону стены |
-| Неверная буква | Потухшее сердце + «Попробуй ещё» (не «ошибка») |
+| Верный шаг | Лёгкая анимация движения + сообщение «`А` → вправо» |
+| Стена | Короткий bump + «`Ф` — стена вверх» |
+| Неверная буква | Потухшее сердце + «`Я` — попробуй букву с карты» |
 | Блок 1 с | Визуальный lock на карте управления |
 | Победа | Звезда + «Отлично!» |
 
@@ -30,8 +30,8 @@
 | Component | States |
 |-----------|--------|
 | `MazeView` | Playing, BumpUp, BumpDown, BumpLeft, BumpRight |
-| `ControlMap` | Default, InputBlocked |
-| `DirectionHints` | AllDirections |
+| `ControlMap` | Default, HeadHighlighted, InputBlocked |
+| `DirectionHints` | HintsVisible (через MazeView) |
 | `LivesIndicator` | Lives3, Lives2, Lives1, Lives0 |
 | `GameScreen` | Playing, LevelComplete, RetryEncouragement |
 

@@ -35,6 +35,7 @@ export function GameProvider({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
       if (!isPlaying) return;
+      console.log('e.code', e.code);
       const char = mapKeyToChar(e.code);
       if (!char) return;
       e.preventDefault();

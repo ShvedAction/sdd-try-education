@@ -1,53 +1,60 @@
-import type { DirectionQueues } from '../../types';
+import type { Direction, DirectionQueues } from '../../types';
+import { getQueueDisplayOrder } from '../../lib/queues/getQueueDisplayOrder';
+import styles from './ControlMap.module.css';
 
 export interface ControlMapProps {
   queues: DirectionQueues;
   inputBlocked?: boolean;
 }
 
-function QueueCell({ letter }: { letter: string }) {
+function QueueArm({
+  direction,
+  queue,
+  layout,
+}: {
+  direction: Direction;
+  queue: string[];
+  layout: 'column' | 'rowLeft' | 'rowRight';
+}) {
+  const display = getQueueDisplayOrder(direction, queue);
+  const layoutClass =
+    layout === 'column'
+      ? styles.armColumn
+      : layout === 'rowLeft'
+        ? styles.armRowLeft
+        : styles.armRowRight;
+
   return (
-    <span className="flex min-h-touch min-w-touch items-center justify-center rounded-lg border-2 border-slate-300 bg-white text-xl font-bold">
-      {letter}
-    </span>
+    <div className={layoutClass}>
+      {display.map((letter, i) => {
+        const isHead = letter === queue[0];
+        return (
+          <span key={`${direction}-${i}`} className={isHead ? styles.cellHead : styles.cell}>
+            {letter}
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
 export function ControlMap({ queues, inputBlocked = false }: ControlMapProps) {
   return (
     <div
-      className={`grid grid-cols-3 grid-rows-3 gap-2 ${inputBlocked ? 'opacity-50' : ''}`}
+      className={`${styles.map} ${inputBlocked ? styles.mapBlocked : ''}`}
       data-testid="control-map"
       aria-label="Карта управления"
     >
       <div />
-      <div className="flex flex-col items-center gap-1">
-        {queues.up.map((letter, i) => (
-          <QueueCell key={`up-${i}`} letter={letter} />
-        ))}
-      </div>
+      <QueueArm direction="up" queue={queues.up} layout="column" />
       <div />
-      <div className="flex flex-row items-center justify-end gap-1">
-        {[...queues.left].reverse().map((letter, i) => (
-          <QueueCell key={`left-${i}`} letter={letter} />
-        ))}
+      <QueueArm direction="left" queue={queues.left} layout="rowLeft" />
+      <div className={styles.center}>
+        <span className={styles.centerMark}>✕</span>
       </div>
-      <div className="flex items-center justify-center">
-        <span className="flex min-h-touch min-w-touch items-center justify-center rounded-full border-2 border-blue-500 text-xl font-bold">
-          ✕
-        </span>
-      </div>
-      <div className="flex flex-row items-center gap-1">
-        {queues.right.map((letter, i) => (
-          <QueueCell key={`right-${i}`} letter={letter} />
-        ))}
-      </div>
+      <QueueArm direction="right" queue={queues.right} layout="rowRight" />
       <div />
-      <div className="flex flex-col items-center gap-1">
-        {queues.down.map((letter, i) => (
-          <QueueCell key={`down-${i}`} letter={letter} />
-        ))}
-      </div>
+      <QueueArm direction="down" queue={queues.down} layout="column" />
       <div />
     </div>
   );

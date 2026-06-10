@@ -1,0 +1,74 @@
+.map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.mapBlocked {
+  opacity: 0.5;
+}
+
+.armColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.armRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.armRowLeft {
+  composes: armRow;
+  justify-content: flex-end;
+}
+
+.armRowRight {
+  composes: armRow;
+  justify-content: flex-start;
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.centerMark {
+  display: flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid #3b82f6;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.cell {
+  display: flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  border: 2px solid #cbd5e1;
+  background: white;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.cellHead {
+  composes: cell;
+  border-color: #3b82f6;
+  background: #dbeafe;
+  font-size: 1.5rem;
+  box-shadow: 0 0 0 2px #93c5fd;
+}

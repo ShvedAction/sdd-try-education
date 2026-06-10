@@ -20,6 +20,11 @@ const baseArgs = {
 
 export const Playing: Story = { args: baseArgs };
 
+/** Подсказки у стены сверху — не перекрываются клеткой */
+export const HintsVisible: Story = {
+  args: { ...baseArgs, position: { x: 1, y: 2 } },
+};
+
 export const BumpUp: Story = { args: { ...baseArgs, bumpDirection: 'up' as const } };
 export const BumpRight: Story = { args: { ...baseArgs, bumpDirection: 'right' as const } };
 export const BumpDown: Story = { args: { ...baseArgs, bumpDirection: 'down' as const } };

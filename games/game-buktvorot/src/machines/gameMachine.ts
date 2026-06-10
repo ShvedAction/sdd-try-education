@@ -1,5 +1,6 @@
 import { assign, setup } from 'xstate';
 import { createInitialContext } from '../lib/game/createInitialContext';
+import { formatKeyFeedback } from '../lib/game/formatKeyFeedback';
 import { resolveKeyPress } from '../lib/game/resolveKeyPress';
 import { nextPosition } from '../lib/maze/collision';
 import { LETTER_POOL, REFILL_SEQUENCES } from '../lib/maze/fixtures/coreLoopQueues';
@@ -64,21 +65,21 @@ export const gameMachine = setup({
             guard: 'isMove',
             actions: assign(({ context, event }) => {
               if (event.type !== 'KEY_PRESSED') return {};
-              const { direction } = evaluateKeyPress(context, event.char);
-              if (!direction) return {};
+              const result = evaluateKeyPress(context, event.char);
+              if (!result.direction) return {};
               const { queues, refillCursors } = applyShiftWithRefill(
                 context.queues,
                 context.refillCursors,
-                direction,
+                result.direction,
                 REFILL_SEQUENCES,
                 LETTER_POOL,
               );
               return {
-                position: nextPosition(context.position, direction),
+                position: nextPosition(context.position, result.direction),
                 queues,
                 refillCursors,
                 bumpDirection: null,
-                message: 'Так держать!',
+                message: formatKeyFeedback(event.char, 'move', result.direction),
               };
             }),
           },
@@ -86,20 +87,23 @@ export const gameMachine = setup({
             guard: 'isBump',
             actions: assign(({ context, event }) => {
               if (event.type !== 'KEY_PRESSED') return {};
-              const { direction } = evaluateKeyPress(context, event.char);
+              const result = evaluateKeyPress(context, event.char);
               return {
-                bumpDirection: direction ?? null,
-                message: 'Там стена — попробуй другое направление',
+                bumpDirection: result.direction ?? null,
+                message: formatKeyFeedback(event.char, 'bump', result.direction),
               };
             }),
           },
           {
             guard: 'isWrong',
-            actions: assign({
-              lives: ({ context }) => context.lives - 1,
-              message: 'Ой, не та буква',
-              status: 'inputBlocked',
-            }),
+            actions: assign(({ context, event }) => ({
+              lives: context.lives - 1,
+              message:
+                event.type === 'KEY_PRESSED'
+                  ? formatKeyFeedback(event.char, 'wrong')
+                  : 'Попробуй другую букву',
+              status: 'inputBlocked' as const,
+            })),
             target: 'inputBlocked',
           },
         ],

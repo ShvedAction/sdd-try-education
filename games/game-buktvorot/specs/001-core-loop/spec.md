@@ -37,7 +37,7 @@
 |----|-------|------|------|
 | REQ-001 | Игра в состоянии `playing`, голова очереди `up` = `Ф`, клетка сверху — пол | Игрок нажимает `Ф` | Позиция сдвигается на 1 вверх; очередь `up` сдвигается (голова убрана); подсказки обновлены |
 | REQ-002 | То же для `down`, `left`, `right` | Нажата соответствующая головная буква | Движение и сдвиг только этой очереди |
-| REQ-003 | Подсказки у персонажа | Любое изменение очередей | 4 подсказки = 4 головы очередей |
+| REQ-003 | Подсказки у персонажа (`DirectionHints`) | Любое изменение очередей | 4 подсказки = 4 головы; overlay над grid, не внутри клетки |
 | REQ-004 | Впереди стена | Нажата верная головная буква этого направления | Bump-фидбек; позиция и очереди **не** меняются; жизни **не** меняются |
 | REQ-005 | Нажата буква, не совпадающая ни с одной из 4 голов | Обработка `KEY_PRESSED` | `lives -= 1`; переход в `inputBlocked` на 1000 ms; очереди и позиция не меняются |
 | REQ-006 | `inputBlocked` | Прошло 1000 ms | Возврат в `playing` (если `lives > 0`) |
@@ -46,6 +46,15 @@
 | REQ-009 | Старт уровня | `START` / начало игры | `lives = 3`; позиция = старт fixture; очереди = начальный набор |
 | REQ-010 | Любой момент игры | Проверка очередей | **Головы 4 направлений попарно различны** (одна нажатая буква → одно направление) |
 | REQ-011 | Сдвиг очереди после верного хода | Голова снята, в хвост добавляется новая буква | Новая буква **не встречается** ни в одной из **трёх других** очередей (нигде в их списках); **внутри своей** очереди повтор допустим |
+
+### UI (changes/001-playtest-ux-feedback)
+
+| ID | Given | When | Then |
+|----|-------|------|------|
+| REQ-UI-001 | Карта управления | Любой момент `playing` | Головная буква визуально отличима от хвоста |
+| REQ-UI-002 | Крест очередей | Рендер | Голова ближе к центру: up — низ колонки, down — верх, left — справа, right — слева |
+| REQ-UI-003 | move / bump / wrong | `KEY_PRESSED` | `message` содержит нажатую букву и направление |
+| REQ-UI-004 | Подсказки у персонажа | Рендер лабиринта | `DirectionHints` поверх сетки, z-index, контрастный бейдж, шрифт ≥20px |
 
 ### Правило уникальности букв между очередями
 
@@ -99,8 +108,10 @@
 | `shiftQueue(queue)` | Низкоуровневый slice; использовать только внутри refill |
 | `canMove(grid, position, direction)` | Уже есть |
 | `getQueueHeads(queues)` | → подсказки для UI |
+| `getQueueDisplayOrder(direction, queue)` | Порядок букв на `ControlMap` (голова у центра) |
+| `formatKeyFeedback(char, type, direction?)` | Текст feedback для `message` |
 
-Unit tests обязательны для `resolveKeyPress`, `canAppendLetter`, `shiftQueueWithRefill`, `assertUniqueHeads`, machine transitions (ADR-0004).
+Unit tests обязательны для `resolveKeyPress`, `canAppendLetter`, `shiftQueueWithRefill`, `assertUniqueHeads`, `getQueueDisplayOrder`, `formatKeyFeedback`, machine transitions (ADR-0004). Стили: ADR-0005 (CSS Modules).
 
 ## Test maze fixture
 
@@ -133,10 +144,11 @@ lost → playing (RETRY)
 
 | Component / Scenario | Story file | States / names |
 |---------------------|------------|----------------|
-| ControlMap | `ControlMap.stories.tsx` | `Default`, `InputBlocked` |
-| MazeView | `MazeView.stories.tsx` | `Playing`, `BumpUp`, `BumpRight`, `BumpDown`, `BumpLeft` |
+| ControlMap | `ControlMap.stories.tsx` | `Default`, `HeadHighlighted`, `InputBlocked` |
+| DirectionHints | (в MazeView) | через `HintsVisible` |
+| MazeView | `MazeView.stories.tsx` | `Playing`, `HintsVisible`, `BumpUp`…`BumpLeft` |
 | LivesIndicator | `LivesIndicator.stories.tsx` | `Lives3`, `Lives2`, `Lives1`, `Lives0` |
-| GameScreen | `GameScreen.stories.tsx` | `Idle`, `Playing`, `InputBlocked`, `LostEncouragement` |
+| GameScreen | `GameScreen.stories.tsx` | `Idle`, `Playing`, `InputBlocked`, `LostEncouragement`, `MoveFeedback`, `BumpFeedback` |
 
 Stories используют **mock context** или props, без полной machine, где возможно — для изоляции UI.
 

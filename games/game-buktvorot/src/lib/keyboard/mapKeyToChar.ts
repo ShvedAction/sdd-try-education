@@ -3,17 +3,23 @@
  * Full layout mapping will expand in feature specs.
  */
 const CODE_TO_CHAR: Record<string, string> = {
-  KeyF: 'Ф',
-  KeyV: 'В',
-  KeyD: 'Д',
-  KeyL: 'Л',
-  KeyK: 'К',
-  KeyA: 'А',
+  KeyF: 'А',
+  KeyV: 'Б',
+  KeyD: 'В',
+  KeyL: 'Д',
+  KeyK: 'Л',
+  KeyA: 'Ф',
   KeyS: 'Ы',
-  KeyR: 'Р',
+  KeyR: 'К',
   KeyG: 'П',
-  KeyH: 'О',
-  KeyJ: 'Ж',
+  KeyH: 'Р',
+  KeyJ: 'О',
+  KeyM: 'Ь',
+  KeyN: 'Т',
+  KeyX: 'Ч',
+  BracketLeft: 'Х',
+  BracketRight: 'Ъ',
+  Semicolon: 'Ж',
 };
 
 export function mapKeyToChar(code: string): string | null {

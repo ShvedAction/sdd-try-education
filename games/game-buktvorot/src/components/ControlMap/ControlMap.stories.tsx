@@ -12,6 +12,18 @@ export default meta;
 type Story = StoryObj<typeof ControlMap>;
 
 export const Default: Story = { args: { queues: INITIAL_QUEUES } };
+
+export const HeadHighlighted: Story = {
+  args: {
+    queues: {
+      up: ['Ф', 'В', 'Е'],
+      down: ['Д', 'Ж', 'Н'],
+      left: ['Ы', 'П', 'Ч'],
+      right: ['А', 'О', 'Х'],
+    },
+  },
+};
+
 export const InputBlocked: Story = {
   args: { queues: INITIAL_QUEUES, inputBlocked: true },
 };
