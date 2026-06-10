@@ -1,0 +1,41 @@
+export type Direction = 'up' | 'down' | 'left' | 'right';
+
+export type GameStatus = 'idle' | 'playing' | 'inputBlocked' | 'won' | 'lost';
+
+export interface Position {
+  x: number;
+  y: number;
+}
+
+export interface DirectionQueues {
+  up: string[];
+  down: string[];
+  left: string[];
+  right: string[];
+}
+
+export interface GameProgress {
+  level: number;
+  lives: number;
+}
+
+export interface GameResult {
+  completed: boolean;
+  level: number;
+}
+
+export interface GameProps {
+  locale?: string;
+  difficulty?: 'easy' | 'normal' | 'hard';
+  seed?: number;
+  onProgress?: (progress: GameProgress) => void;
+  onComplete?: (result: GameResult) => void;
+}
+
+export interface GameContextValue {
+  status: GameStatus;
+  lives: number;
+  queues: DirectionQueues;
+  hints: DirectionQueues;
+  message: string;
+}

@@ -4,12 +4,23 @@
 
 Meta-repo for SDD skills, templates, and platform roadmap. Browser educational games for children (alphabet, reading, writing). Each game lives in a separate `game-*` repository.
 
+## Node.js (nvm)
+
+Platform default: **Node 22 LTS** (see `.nvmrc` and skill `sdd-dev-env`).
+
+```bash
+nvm use          # in repo root or games/game-*/
+node -v          # expect v22.x
+```
+
+Do not use Node 18 (EOL). Node 20 works but prefer 22+.
+
 ## Key commands
 
 This meta-repo has no application runtime. For game repos:
 
 ```bash
-npm install
+nvm use && npm install
 npm run dev          # standalone game host
 npm run storybook    # UI states & scenarios
 npm run typecheck

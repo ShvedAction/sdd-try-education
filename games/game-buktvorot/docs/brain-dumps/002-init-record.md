@@ -12,6 +12,6 @@
 
 ## Next steps
 
-1. Вынос в отдельный git repo `game-buktvorot` (optional)
-2. Scaffold Vite + XState + Storybook + Vitest
-3. `sdd-specify` → Epic 1 Core loop или US-006 maze gen first
+1. ~~Scaffold Vite + XState + Storybook + Vitest (Node 22)~~ done
+2. `sdd-specify` → US-006 procedural maze или US-001 core loop
+3. Вынос в отдельный git repo (optional)

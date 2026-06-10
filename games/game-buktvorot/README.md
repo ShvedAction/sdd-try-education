@@ -5,8 +5,8 @@
 ## Статус
 
 - [x] SDD init (2026-06-09)
-- [ ] Scaffold Vite/React
-- [ ] Implement MVP
+- [x] Scaffold Vite/React/XState/Storybook/Vitest
+- [ ] sdd-specify → implement MVP
 
 ## Документы
 

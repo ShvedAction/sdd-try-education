@@ -115,9 +115,10 @@ Ensure `.cursor/rules/sdd-governance.mdc` exists (create from template if missin
 
 After init, next steps:
 
-1. Feature inside game → `sdd-specify`
-2. Domain patterns → `sdd-edu-games`
-3. Changes to existing specs → `sdd-maintain` (after v0.1)
+1. Scaffold → read `sdd-dev-env` skill; add `.nvmrc` + `engines`; `nvm use` before `npm install`
+2. Feature inside game → `sdd-specify`
+3. Domain patterns → `sdd-edu-games`
+4. Changes to existing specs → `sdd-maintain` (after v0.1)
 
 ## References
 

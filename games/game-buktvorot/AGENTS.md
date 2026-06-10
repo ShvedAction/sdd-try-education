@@ -4,10 +4,19 @@
 
 Touch-typing maze game for ages 7–9. Keyboard controls via letter queues. Vite + React + XState + Storybook.
 
+## Node.js
+
+Requires **Node ≥ 22.12** (`.nvmrc` → `22`). See skill `sdd-dev-env`.
+
+```bash
+nvm use
+node -v
+```
+
 ## Commands
 
 ```bash
-npm install
+nvm use && npm install
 npm run dev
 npm run storybook
 npm run typecheck
