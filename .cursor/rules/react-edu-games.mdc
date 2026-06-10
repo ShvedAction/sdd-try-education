@@ -1,0 +1,44 @@
+---
+description: React/TypeScript patterns for children's educational games
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# React Edu Games — code rules
+
+Read `docs/sdd/constitution.md` and apply `sdd-edu-games` skill for full domain context.
+
+## Structure
+
+- Game logic: `src/machines/` (XState) or pure functions — never in components
+- UI: thin components in `src/components/`
+- Export: `Game` + types from `src/index.ts`
+
+## TypeScript
+
+- `strict: true`
+- Named exports preferred
+- Props interfaces: `GameProps`, `ComponentNameProps`
+
+## Child UX in code
+
+- Touch targets: min 44×44px (`min-h-11 min-w-11` or larger)
+- No negative copy for ages 3–5 ("ошибка", red error icons)
+- `aria-label` on interactive elements
+
+## Storybook
+
+- Co-locate: `Component.stories.tsx` next to component
+- One story per significant UI state
+- List required stories in spec before implementing
+
+## Storage
+
+- localStorage keys: `@edu/[game-slug]/[key]`
+- No child PII in storage keys or values
+
+## Testing
+
+- Unit test state machine transitions
+- Testing Library for critical UI interactions
+- Run `npm run test` before marking task complete
