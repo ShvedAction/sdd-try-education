@@ -31,6 +31,8 @@ nvm use && node -v
 
 ## Skills
 
+Шпаргалка: [docs/sdd/commands.md](docs/sdd/commands.md)
+
 | Skill | Назначение |
 |-------|------------|
 | `sdd-init` | Brain dump → bootstrap artifacts |
