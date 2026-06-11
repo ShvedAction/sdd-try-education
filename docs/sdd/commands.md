@@ -54,6 +54,29 @@ npm run test && npm run build  # после фичи
 
 Текущие спеки: `games/game-buktvorot/specs/` (001 core loop, 002 finish, 006 maze, …).
 
+## Brain dump по той же игре
+
+**Не** гоняй полный `sdd-init` повторно — он для bootstrap новой игры/репо.
+
+1. Сохрани сырьё: `games/game-buktvorot/docs/brain-dumps/004-короткое-имя.md`  
+   (следующий номер после `003-playtest-core-loop.md`)
+2. Выбери маршрут:
+
+| Что в dump | Дальше |
+|------------|--------|
+| Новая механика / экран / эпик | `sdd-specify` + ссылка на dump |
+| Плейтест, UX-правки, «поправить как работает» | `sdd-maintain` → `changes/NNN-…/` (как `001-playtest-ux-feedback`) |
+| Крупный pivot PRD, много эпиков сразу | dump + `sdd-maintain` (обновить PRD) → потом `sdd-specify` по каждому US |
+
+Пример:
+
+```
+Написал brain dump games/game-buktvorot/docs/brain-dumps/004-levels-campaign.md
+sdd-maintain — разбери dump, обнови PRD если нужно, предложи changes или новые specs
+```
+
+Brain dump — **вход**, не source of truth. Истина: `docs/sdd/prd.md`, `specs/`, `changes/`.
+
 ## Правила
 
 - Спека / план — **approved** перед кодом
