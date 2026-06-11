@@ -31,6 +31,9 @@
 | `src/lib/queues/pickNextLetter.ts` | Next letter from pool/sequence |
 | `src/lib/keyboard/mapKeyToChar.ts` | ЙЦУКЕН key → char |
 | `src/components/MazeView/` | Grid, player, hints, finish |
+| `src/lib/game/isAtFinish.ts` | Win condition check |
+| `src/lib/game/createLevelContext.ts` | Level reset for NEXT_LEVEL |
+| `src/components/LevelCompletePanel/` | Win screen UI |
 | `src/components/ControlMap/` | Four direction queues UI (CSS Modules) |
 | `src/components/DirectionHints/` | Overlay hints above player |
 | `src/context/GameContext.tsx` | Provider + `useGame()` |
@@ -52,7 +55,7 @@ type GameEvent =
 3. Move → `shiftQueueWithRefill` (cross-queue rule) + position update
 4. Bump → `bumpDirection` 300ms, no life/position change
 5. Wrong → `lives--`, `inputBlocked` 1s → playing or `lost`
-6. On finish cell → `won` (spec 002)
+6. On finish cell → `won` → `LevelCompletePanel` → `NEXT_LEVEL` (spec 002)
 
 ## Procedural maze
 

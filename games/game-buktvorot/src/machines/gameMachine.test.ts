@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createActor } from 'xstate';
+import { createLevelContext } from '../lib/game/createLevelContext';
+import { WIN_MESSAGE } from '../lib/game/messages';
+import { CORE_LOOP_FINISH } from '../lib/maze/fixtures/coreLoopMaze';
 import { gameMachine } from './gameMachine';
 
 describe('gameMachine', () => {
@@ -84,6 +87,46 @@ describe('gameMachine', () => {
     expect(actor.getSnapshot().matches('lost')).toBe(true);
   });
 
+  it('wins when moving onto finish', () => {
+    const actor = createActor(gameMachine, {
+      snapshot: gameMachine.resolveState({
+        value: 'playing',
+        context: {
+          ...createLevelContext(1),
+          position: { x: 4, y: 5 },
+        },
+      }),
+    });
+    actor.start();
+    actor.send({ type: 'KEY_PRESSED', char: 'А' });
+
+    const snap = actor.getSnapshot();
+    expect(snap.matches('won')).toBe(true);
+    expect(snap.context.position).toEqual(CORE_LOOP_FINISH);
+    expect(snap.context.message).toBe(WIN_MESSAGE);
+    expect(snap.context.level).toBe(1);
+  });
+
+  it('advances level on NEXT_LEVEL from won', () => {
+    const actor = createActor(gameMachine, {
+      snapshot: gameMachine.resolveState({
+        value: 'won',
+        context: {
+          ...createLevelContext(1, 'won', WIN_MESSAGE),
+          position: CORE_LOOP_FINISH,
+        },
+      }),
+    });
+    actor.start();
+    actor.send({ type: 'NEXT_LEVEL' });
+
+    const snap = actor.getSnapshot();
+    expect(snap.matches('playing')).toBe(true);
+    expect(snap.context.level).toBe(2);
+    expect(snap.context.position).toEqual({ x: 1, y: 1 });
+    expect(snap.context.lives).toBe(3);
+  });
+
   it('resets on RETRY from lost', () => {
     const actor = createActor(gameMachine);
     actor.start();
@@ -99,5 +142,6 @@ describe('gameMachine', () => {
     expect(snap.matches('playing')).toBe(true);
     expect(snap.context.lives).toBe(3);
     expect(snap.context.position).toEqual({ x: 1, y: 1 });
+    expect(snap.context.level).toBe(1);
   });
 });

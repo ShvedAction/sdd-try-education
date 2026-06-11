@@ -1,16 +1,19 @@
 import { CORE_LOOP_MAZE } from '../../lib/maze/fixtures/coreLoopMaze';
 import type { GameContextValue } from '../../types';
 import { ControlMap } from '../ControlMap/ControlMap';
+import { LevelCompletePanel } from '../LevelCompletePanel/LevelCompletePanel';
 import { LivesIndicator } from '../LivesIndicator/LivesIndicator';
 import { MazeView } from '../MazeView/MazeView';
 
 export interface GameScreenViewProps extends GameContextValue {
   onStart?: () => void;
   onRetry?: () => void;
+  onNextLevel?: () => void;
 }
 
 export function GameScreenView({
   status,
+  level,
   lives,
   queues,
   hints,
@@ -19,11 +22,15 @@ export function GameScreenView({
   message,
   onStart,
   onRetry,
+  onNextLevel,
 }: GameScreenViewProps) {
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-6 p-4">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-800">Букворот</h1>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800">Букворот</h1>
+          <p className="text-sm text-slate-500">Уровень {level}</p>
+        </div>
         <LivesIndicator lives={lives} />
       </header>
 
@@ -34,11 +41,22 @@ export function GameScreenView({
         bumpDirection={bumpDirection}
       />
 
-      <p className="text-center text-lg text-slate-600" role="status">
-        {message}
-      </p>
+      {status === 'won' && onNextLevel ? (
+        <LevelCompletePanel
+          level={level}
+          lives={lives}
+          message={message}
+          onNextLevel={onNextLevel}
+        />
+      ) : (
+        <p className="text-center text-lg text-slate-600" role="status">
+          {message}
+        </p>
+      )}
 
-      <ControlMap queues={queues} inputBlocked={status === 'inputBlocked'} />
+      {status !== 'won' && (
+        <ControlMap queues={queues} inputBlocked={status === 'inputBlocked'} />
+      )}
 
       <div className="flex justify-center gap-4">
         {status === 'idle' && onStart && (

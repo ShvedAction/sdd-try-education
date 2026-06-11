@@ -8,6 +8,7 @@ export function GameScreen() {
       {...game}
       onStart={game.sendStart}
       onRetry={game.sendRetry}
+      onNextLevel={game.sendNextLevel}
     />
   );
 }

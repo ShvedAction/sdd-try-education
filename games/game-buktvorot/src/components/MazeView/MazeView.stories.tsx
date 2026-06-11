@@ -20,6 +20,13 @@ const baseArgs = {
 
 export const Playing: Story = { args: baseArgs };
 
+export const AtFinish: Story = {
+  args: {
+    ...baseArgs,
+    position: { x: 5, y: 5 },
+  },
+};
+
 /** Подсказки у стены сверху — не перекрываются клеткой */
 export const HintsVisible: Story = {
   args: { ...baseArgs, position: { x: 1, y: 2 } },

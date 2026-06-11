@@ -41,6 +41,7 @@ export interface GameProps {
 
 export interface GameContextValue {
   status: GameStatus;
+  level: number;
   lives: number;
   position: Position;
   queues: DirectionQueues;

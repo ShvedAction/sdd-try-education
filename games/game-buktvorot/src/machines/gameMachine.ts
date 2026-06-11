@@ -1,6 +1,9 @@
 import { assign, setup } from 'xstate';
 import { createInitialContext } from '../lib/game/createInitialContext';
+import { createLevelContext } from '../lib/game/createLevelContext';
 import { formatKeyFeedback } from '../lib/game/formatKeyFeedback';
+import { isAtFinish } from '../lib/game/isAtFinish';
+import { WIN_MESSAGE, levelStartMessage } from '../lib/game/messages';
 import { resolveKeyPress } from '../lib/game/resolveKeyPress';
 import { nextPosition } from '../lib/maze/collision';
 import { LETTER_POOL, REFILL_SEQUENCES } from '../lib/maze/fixtures/coreLoopQueues';
@@ -10,8 +13,10 @@ import type { MazeGrid } from '../lib/maze/types';
 
 export interface GameMachineContext {
   status: GameStatus;
+  level: number;
   lives: number;
   position: Position;
+  finishPosition: Position;
   queues: DirectionQueues;
   refillCursors: RefillCursors;
   grid: MazeGrid;
@@ -22,10 +27,36 @@ export interface GameMachineContext {
 export type GameMachineEvent =
   | { type: 'START' }
   | { type: 'KEY_PRESSED'; char: string }
-  | { type: 'RETRY' };
+  | { type: 'RETRY' }
+  | { type: 'NEXT_LEVEL' };
 
 function evaluateKeyPress(context: GameMachineContext, char: string) {
   return resolveKeyPress(char, context.queues, context.position, context.grid);
+}
+
+function getMovePosition(context: GameMachineContext, char: string): Position | null {
+  const result = evaluateKeyPress(context, char);
+  if (result.type !== 'move' || !result.direction) return null;
+  return nextPosition(context.position, result.direction);
+}
+
+function applySuccessfulMove(context: GameMachineContext, char: string) {
+  const result = evaluateKeyPress(context, char);
+  if (result.type !== 'move' || !result.direction) return {};
+  const { queues, refillCursors } = applyShiftWithRefill(
+    context.queues,
+    context.refillCursors,
+    result.direction,
+    REFILL_SEQUENCES,
+    LETTER_POOL,
+  );
+  return {
+    position: nextPosition(context.position, result.direction),
+    queues,
+    refillCursors,
+    bumpDirection: null,
+    message: formatKeyFeedback(char, 'move', result.direction),
+  };
 }
 
 export const gameMachine = setup({
@@ -34,8 +65,16 @@ export const gameMachine = setup({
     events: {} as GameMachineEvent,
   },
   guards: {
-    isMove: ({ context, event }) =>
-      event.type === 'KEY_PRESSED' && evaluateKeyPress(context, event.char).type === 'move',
+    isMoveToFinish: ({ context, event }) => {
+      if (event.type !== 'KEY_PRESSED') return false;
+      const newPos = getMovePosition(context, event.char);
+      return newPos !== null && isAtFinish(newPos, context.finishPosition);
+    },
+    isMoveNotFinish: ({ context, event }) => {
+      if (event.type !== 'KEY_PRESSED') return false;
+      const newPos = getMovePosition(context, event.char);
+      return newPos !== null && !isAtFinish(newPos, context.finishPosition);
+    },
     isBump: ({ context, event }) =>
       event.type === 'KEY_PRESSED' && evaluateKeyPress(context, event.char).type === 'bump',
     isWrong: ({ context, event }) =>
@@ -62,25 +101,22 @@ export const gameMachine = setup({
       on: {
         KEY_PRESSED: [
           {
-            guard: 'isMove',
+            guard: 'isMoveToFinish',
+            target: 'won',
             actions: assign(({ context, event }) => {
               if (event.type !== 'KEY_PRESSED') return {};
-              const result = evaluateKeyPress(context, event.char);
-              if (!result.direction) return {};
-              const { queues, refillCursors } = applyShiftWithRefill(
-                context.queues,
-                context.refillCursors,
-                result.direction,
-                REFILL_SEQUENCES,
-                LETTER_POOL,
-              );
               return {
-                position: nextPosition(context.position, result.direction),
-                queues,
-                refillCursors,
-                bumpDirection: null,
-                message: formatKeyFeedback(event.char, 'move', result.direction),
+                ...applySuccessfulMove(context, event.char),
+                status: 'won' as const,
+                message: WIN_MESSAGE,
               };
+            }),
+          },
+          {
+            guard: 'isMoveNotFinish',
+            actions: assign(({ context, event }) => {
+              if (event.type !== 'KEY_PRESSED') return {};
+              return applySuccessfulMove(context, event.char);
             }),
           },
           {
@@ -139,7 +175,18 @@ export const gameMachine = setup({
         ],
       },
     },
-    won: { type: 'final' },
+    won: {
+      on: {
+        KEY_PRESSED: {},
+        NEXT_LEVEL: {
+          target: 'playing',
+          actions: assign(({ context }) => {
+            const nextLevel = context.level + 1;
+            return createLevelContext(nextLevel, 'playing', levelStartMessage(nextLevel));
+          }),
+        },
+      },
+    },
     lost: {
       on: {
         RETRY: {

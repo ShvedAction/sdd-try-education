@@ -1,5 +1,5 @@
 import { useMachine } from '@xstate/react';
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { gameMachine } from '../machines/gameMachine';
 import { mapKeyToChar } from '../lib/keyboard/mapKeyToChar';
 import type { GameProps, GameContextValue, GameStatus } from '../types';
@@ -7,6 +7,7 @@ import type { GameProps, GameContextValue, GameStatus } from '../types';
 interface GameContextState extends GameContextValue {
   sendStart: () => void;
   sendRetry: () => void;
+  sendNextLevel: () => void;
 }
 
 const GameContext = createContext<GameContextState | null>(null);
@@ -22,20 +23,37 @@ function statusFromState(state: ReturnType<typeof useMachine<typeof gameMachine>
 export function GameProvider({
   children,
   onProgress,
+  onComplete,
 }: GameProps & { children: ReactNode }) {
   const [state, send] = useMachine(gameMachine);
   const status = statusFromState(state);
   const isPlaying = state.matches('playing');
+  const completedLevelRef = useRef<number | null>(null);
 
   useEffect(() => {
-    onProgress?.({ level: 1, lives: state.context.lives });
-  }, [state.context.lives, onProgress]);
+    onProgress?.({
+      level: state.context.level,
+      lives: state.context.lives,
+    });
+  }, [state.context.lives, state.context.level, onProgress]);
+
+  const isWon = state.matches('won');
+  const wonLevel = state.context.level;
+
+  useEffect(() => {
+    if (!isWon) {
+      completedLevelRef.current = null;
+      return;
+    }
+    if (completedLevelRef.current === wonLevel) return;
+    completedLevelRef.current = wonLevel;
+    onComplete?.({ completed: true, level: wonLevel });
+  }, [isWon, wonLevel, onComplete]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
       if (!isPlaying) return;
-      console.log('e.code', e.code);
       const char = mapKeyToChar(e.code);
       if (!char) return;
       e.preventDefault();
@@ -48,6 +66,7 @@ export function GameProvider({
 
   const value: GameContextState = {
     status,
+    level: state.context.level,
     lives: state.context.lives,
     position: state.context.position,
     queues: state.context.queues,
@@ -56,6 +75,7 @@ export function GameProvider({
     message: state.context.message,
     sendStart: () => send({ type: 'START' }),
     sendRetry: () => send({ type: 'RETRY' }),
+    sendNextLevel: () => send({ type: 'NEXT_LEVEL' }),
   };
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
