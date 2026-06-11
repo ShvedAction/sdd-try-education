@@ -1,5 +1,5 @@
 import { useMachine } from '@xstate/react';
-import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_SESSION_SEED } from '../lib/game/createInitialContext';
 import { gameMachine } from '../machines/gameMachine';
 import { mapKeyToChar } from '../lib/keyboard/mapKeyToChar';
@@ -9,6 +9,7 @@ interface GameContextState extends GameContextValue {
   sendStart: () => void;
   sendRetry: () => void;
   sendNextLevel: () => void;
+  dismissBootcamp: () => void;
 }
 
 const GameContext = createContext<GameContextState | null>(null);
@@ -29,9 +30,15 @@ export function GameProvider({
 }: GameProps & { children: ReactNode }) {
   const sessionSeed = seed ?? DEFAULT_SESSION_SEED;
   const [state, send] = useMachine(gameMachine, { input: { sessionSeed } });
+  const [bootcampDismissed, setBootcampDismissed] = useState(false);
   const status = statusFromState(state);
-  const isPlaying = state.matches('playing');
+  const acceptsKeys = state.matches('idle') || state.matches('playing');
   const completedLevelRef = useRef<number | null>(null);
+
+  const showBootcamp =
+    state.matches('playing') &&
+    state.context.level === 1 &&
+    !bootcampDismissed;
 
   useEffect(() => {
     onProgress?.({
@@ -56,7 +63,7 @@ export function GameProvider({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
-      if (!isPlaying) return;
+      if (!acceptsKeys) return;
       const char = mapKeyToChar(e.code);
       if (!char) return;
       e.preventDefault();
@@ -65,7 +72,7 @@ export function GameProvider({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [send, isPlaying]);
+  }, [send, acceptsKeys]);
 
   const value: GameContextState = {
     status,
@@ -78,6 +85,9 @@ export function GameProvider({
     hints: state.context.queues,
     bumpDirection: state.context.bumpDirection,
     message: state.context.message,
+    lastPressedChar: state.context.lastPressedChar,
+    showBootcamp,
+    dismissBootcamp: () => setBootcampDismissed(true),
     sendStart: () => send({ type: 'START' }),
     sendRetry: () => send({ type: 'RETRY' }),
     sendNextLevel: () => send({ type: 'NEXT_LEVEL' }),

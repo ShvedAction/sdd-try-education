@@ -1,13 +1,19 @@
 import type { GameContextValue } from '../../types';
+import { BootcampOverlay } from '../BootcampOverlay/BootcampOverlay';
 import { ControlMap } from '../ControlMap/ControlMap';
+import { KeyboardMap } from '../KeyboardMap/KeyboardMap';
 import { LevelCompletePanel } from '../LevelCompletePanel/LevelCompletePanel';
+import { LevelStartOverlay } from '../LevelStartOverlay/LevelStartOverlay';
 import { LivesIndicator } from '../LivesIndicator/LivesIndicator';
 import { MazeView } from '../MazeView/MazeView';
+import styles from './GameScreenView.module.css';
 
 export interface GameScreenViewProps extends GameContextValue {
   onStart?: () => void;
   onRetry?: () => void;
   onNextLevel?: () => void;
+  showBootcamp?: boolean;
+  onDismissBootcamp?: () => void;
 }
 
 export function GameScreenView({
@@ -21,65 +27,82 @@ export function GameScreenView({
   position,
   bumpDirection,
   message,
+  lastPressedChar,
   onStart,
   onRetry,
   onNextLevel,
+  showBootcamp = false,
+  onDismissBootcamp,
 }: GameScreenViewProps) {
+  const showControls = status !== 'won';
+  const wrongKeyChar = status === 'inputBlocked' ? lastPressedChar : null;
+
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-6 p-4">
-      <header className="flex items-center justify-between">
+    <div className={styles.shell}>
+      <header className={styles.header}>
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Букворот</h1>
           <p className="text-sm text-slate-500">Уровень {level}</p>
         </div>
-        <LivesIndicator lives={lives} />
+        <div className={styles.headerActions}>
+          {status === 'idle' && onStart && (
+            <button type="button" onClick={onStart} className={styles.startButton}>
+              Старт
+            </button>
+          )}
+          {status === 'lost' && onRetry && (
+            <button type="button" onClick={onRetry} className={styles.retryButton}>
+              Попробовать снова
+            </button>
+          )}
+          <LivesIndicator lives={lives} />
+        </div>
       </header>
 
-      <MazeView
-        grid={grid}
-        position={position}
-        hints={hints}
-        finishPosition={finishPosition}
-        bumpDirection={bumpDirection}
-      />
+      <div className={styles.grid}>
+        <div className={styles.mazeColumn}>
+          <div className={styles.mazeWrap}>
+            <MazeView
+              grid={grid}
+              position={position}
+              hints={hints}
+              finishPosition={finishPosition}
+              bumpDirection={bumpDirection}
+            />
+            {status === 'idle' && <LevelStartOverlay onStart={onStart} />}
+          </div>
 
-      {status === 'won' && onNextLevel ? (
-        <LevelCompletePanel
-          level={level}
-          lives={lives}
-          message={message}
-          onNextLevel={onNextLevel}
-        />
-      ) : (
-        <p className="text-center text-lg text-slate-600" role="status">
-          {message}
-        </p>
-      )}
+          {status === 'won' && onNextLevel ? (
+            <LevelCompletePanel
+              level={level}
+              lives={lives}
+              message={message}
+              onNextLevel={onNextLevel}
+            />
+          ) : (
+            <p className={styles.message} role="status">
+              {message}
+            </p>
+          )}
+        </div>
 
-      {status !== 'won' && (
-        <ControlMap queues={queues} inputBlocked={status === 'inputBlocked'} />
-      )}
-
-      <div className="flex justify-center gap-4">
-        {status === 'idle' && onStart && (
-          <button
-            type="button"
-            onClick={onStart}
-            className="min-h-touch min-w-touch rounded-xl bg-blue-500 px-6 py-3 text-lg font-semibold text-white"
-          >
-            Старт
-          </button>
-        )}
-        {status === 'lost' && onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="min-h-touch min-w-touch rounded-xl bg-emerald-500 px-6 py-3 text-lg font-semibold text-white"
-          >
-            Попробовать снова
-          </button>
+        {showControls && (
+          <aside className={styles.sideColumn}>
+            <div className={styles.controlsStack}>
+              <ControlMap queues={queues} inputBlocked={status === 'inputBlocked'} />
+              <KeyboardMap
+                hints={hints}
+                inputBlocked={status === 'inputBlocked'}
+                wrongKeyChar={wrongKeyChar}
+              />
+            </div>
+          </aside>
         )}
       </div>
+
+      {showBootcamp && onDismissBootcamp && (
+        <BootcampOverlay hints={hints} onDismiss={onDismissBootcamp} />
+      )}
     </div>
   );
 }

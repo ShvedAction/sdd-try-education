@@ -55,6 +55,10 @@
 | REQ-UI-002 | Крест очередей | Рендер | Голова ближе к центру: up — низ колонки, down — верх, left — справа, right — слева |
 | REQ-UI-003 | move / bump / wrong | `KEY_PRESSED` | `message` содержит нажатую букву и направление |
 | REQ-UI-004 | Подсказки у персонажа | Рендер лабиринта | `DirectionHints` поверх сетки, z-index, контрастный бейдж, шрифт ≥20px |
+| REQ-UI-005 | `KeyboardMap` | `playing` / `idle` | Схема ЙЦУКЕН; головные буквы — цвет направления; wrong key flash |
+| REQ-UI-006 | Layout | viewport ≥768px | Лабиринт слева, `ControlMap` + `KeyboardMap` справа; старт в header |
+| REQ-UI-007 | Старт уровня | `idle` | Кнопка в header **и** первая головная буква → `START`; `LevelStartOverlay` |
+| REQ-UI-008 | Bootcamp | level 1, первая сессия | `BootcampOverlay` 1–3 шага, skippable (change 002) |
 
 ### Правило уникальности букв между очередями
 
@@ -124,7 +128,7 @@ Unit tests обязательны для `resolveKeyPress`, `canAppendLetter`, `
 ## Machine states (XState)
 
 ```
-idle → playing → inputBlocked → playing
+idle → playing (START или KEY_PRESSED) → inputBlocked → playing
 playing → lost (lives === 0)
 lost → playing (RETRY)
 ```
@@ -148,7 +152,9 @@ lost → playing (RETRY)
 | DirectionHints | (в MazeView) | через `HintsVisible` |
 | MazeView | `MazeView.stories.tsx` | `Playing`, `HintsVisible`, `BumpUp`…`BumpLeft` |
 | LivesIndicator | `LivesIndicator.stories.tsx` | `Lives3`, `Lives2`, `Lives1`, `Lives0` |
-| GameScreen | `GameScreen.stories.tsx` | `Idle`, `Playing`, `InputBlocked`, `LostEncouragement`, `MoveFeedback`, `BumpFeedback` |
+| KeyboardMap | `KeyboardMap.stories.tsx` | `Default`, `HeadsHighlighted`, `WrongKeyFlash`, `InputBlocked` |
+| BootcampOverlay | `BootcampOverlay.stories.tsx` | `Step1` |
+| GameScreen | `GameScreen.stories.tsx` | `TwoColumnPlaying`, `LevelStartOverlay`, `NarrowViewport`, + feedback states |
 
 Stories используют **mock context** или props, без полной machine, где возможно — для изоляции UI.
 

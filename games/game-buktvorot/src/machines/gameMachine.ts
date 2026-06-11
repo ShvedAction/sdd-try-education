@@ -1,13 +1,9 @@
 import { assign, setup } from 'xstate';
+import { applyKeyPressOutcome } from '../lib/game/applyKeyPressOutcome';
 import { createInitialContext, DEFAULT_SESSION_SEED } from '../lib/game/createInitialContext';
 import { createLevelContext } from '../lib/game/createLevelContext';
-import { formatKeyFeedback } from '../lib/game/formatKeyFeedback';
-import { isAtFinish } from '../lib/game/isAtFinish';
-import { WIN_MESSAGE, levelStartMessage } from '../lib/game/messages';
-import { resolveKeyPress } from '../lib/game/resolveKeyPress';
-import { nextPosition } from '../lib/maze/collision';
-import { LETTER_POOL, REFILL_SEQUENCES } from '../lib/maze/fixtures/coreLoopQueues';
-import { applyShiftWithRefill } from '../lib/queues/shiftQueueWithRefill';
+import { levelStartMessage } from '../lib/game/messages';
+import { isQueueHeadChar } from '../lib/styles/directionTokens';
 import type { Direction, DirectionQueues, GameStatus, Position, RefillCursors } from '../types';
 import type { MazeGrid } from '../lib/maze/types';
 
@@ -24,6 +20,7 @@ export interface GameMachineContext {
   grid: MazeGrid;
   bumpDirection: Direction | null;
   message: string;
+  lastPressedChar: string | null;
 }
 
 export type GameMachineEvent =
@@ -36,32 +33,31 @@ export interface GameMachineInput {
   sessionSeed: number;
 }
 
-function evaluateKeyPress(context: GameMachineContext, char: string) {
-  return resolveKeyPress(char, context.queues, context.position, context.grid);
-}
-
-function getMovePosition(context: GameMachineContext, char: string): Position | null {
-  const result = evaluateKeyPress(context, char);
-  if (result.type !== 'move' || !result.direction) return null;
-  return nextPosition(context.position, result.direction);
-}
-
-function applySuccessfulMove(context: GameMachineContext, char: string) {
-  const result = evaluateKeyPress(context, char);
-  if (result.type !== 'move' || !result.direction) return {};
-  const { queues, refillCursors } = applyShiftWithRefill(
-    context.queues,
-    context.refillCursors,
-    result.direction,
-    REFILL_SEQUENCES,
-    LETTER_POOL,
+function playingContextFromIdle(context: GameMachineContext) {
+  return createLevelContext(
+    1,
+    context.sessionSeed,
+    0,
+    'playing',
+    levelStartMessage(1),
   );
+}
+
+function resolveIdleKeyPress(context: GameMachineContext, char: string) {
+  const playing = playingContextFromIdle(context);
+  const base = { ...playing, lastPressedChar: char };
+  if (!isQueueHeadChar(playing.queues, char)) {
+    return { patch: base, state: 'playing' as const };
+  }
+  const outcome = applyKeyPressOutcome(playing, char);
+  return { patch: { ...base, ...outcome.patch }, state: outcome.state };
+}
+
+function resolvePlayingKeyPress(context: GameMachineContext, char: string) {
+  const outcome = applyKeyPressOutcome(context, char);
   return {
-    position: nextPosition(context.position, result.direction),
-    queues,
-    refillCursors,
-    bumpDirection: null,
-    message: formatKeyFeedback(char, 'move', result.direction),
+    patch: { ...outcome.patch, lastPressedChar: char },
+    state: outcome.state,
   };
 }
 
@@ -72,20 +68,23 @@ export const gameMachine = setup({
     input: {} as GameMachineInput,
   },
   guards: {
-    isMoveToFinish: ({ context, event }) => {
-      if (event.type !== 'KEY_PRESSED') return false;
-      const newPos = getMovePosition(context, event.char);
-      return newPos !== null && isAtFinish(newPos, context.finishPosition);
-    },
-    isMoveNotFinish: ({ context, event }) => {
-      if (event.type !== 'KEY_PRESSED') return false;
-      const newPos = getMovePosition(context, event.char);
-      return newPos !== null && !isAtFinish(newPos, context.finishPosition);
-    },
-    isBump: ({ context, event }) =>
-      event.type === 'KEY_PRESSED' && evaluateKeyPress(context, event.char).type === 'bump',
-    isWrong: ({ context, event }) =>
-      event.type === 'KEY_PRESSED' && evaluateKeyPress(context, event.char).type === 'wrong',
+    idleKeyToWon: ({ context, event }) =>
+      event.type === 'KEY_PRESSED' && resolveIdleKeyPress(context, event.char).state === 'won',
+    idleKeyToBlocked: ({ context, event }) =>
+      event.type === 'KEY_PRESSED' &&
+      resolveIdleKeyPress(context, event.char).state === 'inputBlocked',
+    idleKeyToPlaying: ({ context, event }) =>
+      event.type === 'KEY_PRESSED' &&
+      resolveIdleKeyPress(context, event.char).state === 'playing',
+    playingKeyToWon: ({ context, event }) =>
+      event.type === 'KEY_PRESSED' &&
+      resolvePlayingKeyPress(context, event.char).state === 'won',
+    playingKeyToBlocked: ({ context, event }) =>
+      event.type === 'KEY_PRESSED' &&
+      resolvePlayingKeyPress(context, event.char).state === 'inputBlocked',
+    playingKeyToPlaying: ({ context, event }) =>
+      event.type === 'KEY_PRESSED' &&
+      resolvePlayingKeyPress(context, event.char).state === 'playing',
     hasLivesAfterWrong: ({ context }) => context.lives > 0,
     hasBump: ({ context }) => context.bumpDirection !== null,
   },
@@ -96,7 +95,7 @@ export const gameMachine = setup({
     createInitialContext(
       input.sessionSeed ?? DEFAULT_SESSION_SEED,
       'idle',
-      'Нажми «Старт» и печатай буквы направлений',
+      'Нажми «Старт» или подсвеченную букву на клавиатуре',
     ),
   states: {
     idle: {
@@ -113,52 +112,59 @@ export const gameMachine = setup({
             ),
           ),
         },
+        KEY_PRESSED: [
+          {
+            guard: 'idleKeyToWon',
+            target: 'won',
+            actions: assign(({ context, event }) =>
+              event.type === 'KEY_PRESSED' ? resolveIdleKeyPress(context, event.char).patch : {},
+            ),
+          },
+          {
+            guard: 'idleKeyToBlocked',
+            target: 'inputBlocked',
+            actions: assign(({ context, event }) =>
+              event.type === 'KEY_PRESSED' ? resolveIdleKeyPress(context, event.char).patch : {},
+            ),
+          },
+          {
+            guard: 'idleKeyToPlaying',
+            target: 'playing',
+            actions: assign(({ context, event }) =>
+              event.type === 'KEY_PRESSED' ? resolveIdleKeyPress(context, event.char).patch : {},
+            ),
+          },
+        ],
       },
     },
     playing: {
       on: {
         KEY_PRESSED: [
           {
-            guard: 'isMoveToFinish',
+            guard: 'playingKeyToWon',
             target: 'won',
-            actions: assign(({ context, event }) => {
-              if (event.type !== 'KEY_PRESSED') return {};
-              return {
-                ...applySuccessfulMove(context, event.char),
-                status: 'won' as const,
-                message: WIN_MESSAGE,
-              };
-            }),
+            actions: assign(({ context, event }) =>
+              event.type === 'KEY_PRESSED'
+                ? resolvePlayingKeyPress(context, event.char).patch
+                : {},
+            ),
           },
           {
-            guard: 'isMoveNotFinish',
-            actions: assign(({ context, event }) => {
-              if (event.type !== 'KEY_PRESSED') return {};
-              return applySuccessfulMove(context, event.char);
-            }),
-          },
-          {
-            guard: 'isBump',
-            actions: assign(({ context, event }) => {
-              if (event.type !== 'KEY_PRESSED') return {};
-              const result = evaluateKeyPress(context, event.char);
-              return {
-                bumpDirection: result.direction ?? null,
-                message: formatKeyFeedback(event.char, 'bump', result.direction),
-              };
-            }),
-          },
-          {
-            guard: 'isWrong',
-            actions: assign(({ context, event }) => ({
-              lives: context.lives - 1,
-              message:
-                event.type === 'KEY_PRESSED'
-                  ? formatKeyFeedback(event.char, 'wrong')
-                  : 'Попробуй другую букву',
-              status: 'inputBlocked' as const,
-            })),
+            guard: 'playingKeyToBlocked',
             target: 'inputBlocked',
+            actions: assign(({ context, event }) =>
+              event.type === 'KEY_PRESSED'
+                ? resolvePlayingKeyPress(context, event.char).patch
+                : {},
+            ),
+          },
+          {
+            guard: 'playingKeyToPlaying',
+            actions: assign(({ context, event }) =>
+              event.type === 'KEY_PRESSED'
+                ? resolvePlayingKeyPress(context, event.char).patch
+                : {},
+            ),
           },
         ],
       },
@@ -181,6 +187,7 @@ export const gameMachine = setup({
             actions: assign({
               status: 'playing',
               message: 'Попробуй ещё',
+              lastPressedChar: null,
             }),
           },
           {
@@ -188,6 +195,7 @@ export const gameMachine = setup({
             actions: assign({
               status: 'lost',
               message: 'Не сдался — нажми «Попробовать снова»!',
+              lastPressedChar: null,
             }),
           },
         ],

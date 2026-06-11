@@ -3,17 +3,23 @@
 **Возраст:** 7–9 лет  
 **Ввод:** физическая клавиатура (desktop/laptop)
 
-## Layout (по макету)
+## Layout
 
-1. **Верх:** индикатор жизней (♡), без отвлекающих элементов
-2. **Центр:** лабиринт ~60% высоты; персонаж + 4 подсказки-буквы
-3. **Низ:** карта управления — крест очередей, визуально связан с персонажем
+**Desktop (≥768px):** две колонки — слева лабиринт + статус, справа `ControlMap` + `KeyboardMap`.
+
+**Узкий экран:** колонка (лабиринт → управление); кнопки **Старт** / **Retry** в header.
+
+1. **Верх:** заголовок, уровень, кнопка действия, жизни (♡)
+2. **Лабиринт:** персонаж + `DirectionHints`; в `idle` — `LevelStartOverlay`
+3. **Панель управления:** крест очередей + схема ЙЦУКЕН с цветами направлений
+4. **Уровень 1:** опциональный `BootcampOverlay` (skippable)
 
 ## Визуал
 
 - Чёткие стены vs пол (высокий контраст)
 - Буквы крупные (≥ 24px в лабиринте, ≥ 20px в очередях)
-- Цвета направлений `[ASSUMED]` согласованы: вверх/вниз/лево/право
+- Цвета направлений (CSS vars): up синий, down зелёный, left оранжевый, right фиолетовый
+- `KeyboardMap`: головные буквы подсвечены; ошибочная клавиша — красный flash
 
 ## Feedback
 
@@ -33,7 +39,9 @@
 | `ControlMap` | Default, HeadHighlighted, InputBlocked |
 | `DirectionHints` | HintsVisible (через MazeView) |
 | `LivesIndicator` | Lives3, Lives2, Lives1, Lives0 |
-| `GameScreen` | Playing, LevelComplete, RetryEncouragement |
+| `KeyboardMap` | Default, HeadsHighlighted, WrongKeyFlash, InputBlocked |
+| `BootcampOverlay` | Step1 |
+| `GameScreen` | TwoColumnPlaying, LevelStartOverlay, NarrowViewport, LevelComplete |
 
 ## Anti-patterns
 

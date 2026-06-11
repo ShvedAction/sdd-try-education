@@ -52,4 +52,6 @@ export interface GameContextValue {
   hints: DirectionQueues;
   bumpDirection: Direction | null;
   message: string;
+  lastPressedChar: string | null;
+  showBootcamp?: boolean;
 }

@@ -9,6 +9,7 @@ export function GameScreen() {
       onStart={game.sendStart}
       onRetry={game.sendRetry}
       onNextLevel={game.sendNextLevel}
+      onDismissBootcamp={game.dismissBootcamp}
     />
   );
 }

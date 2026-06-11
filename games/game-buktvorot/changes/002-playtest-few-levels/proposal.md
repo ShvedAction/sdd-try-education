@@ -2,7 +2,7 @@
 
 **ID:** changes/002-playtest-few-levels/  
 **Дата:** 2026-06-11  
-**Статус:** approved  
+**Статус:** implemented  
 **Источник:** `docs/brain-dumps/003-playtest-few-levels.md`  
 **Затрагивает:** `specs/001-core-loop/spec.md`, `docs/sdd/prd.md`, `docs/sdd/ux-principles.md`
 

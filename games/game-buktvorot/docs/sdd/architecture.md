@@ -26,6 +26,12 @@
 | `src/lib/maze/deriveLevelSeed.ts` | Seed per level |
 | `src/lib/maze/getMinPathLength.ts` | `12 + level * 2` |
 | `src/components/MazeGeneratorPlayground/` | Storybook sandbox for generator params |
+| `src/lib/keyboard/ycukenLayout.ts` | ЙЦУКЕН key positions for KeyboardMap |
+| `src/lib/styles/directionTokens.ts` | Direction colors + head char helpers |
+| `src/components/KeyboardMap/` | Physical keyboard highlight (change 002) |
+| `src/components/LevelStartOverlay/` | Idle start prompt |
+| `src/components/BootcampOverlay/` | Level 1 tutorial steps |
+| `src/lib/game/applyKeyPressOutcome.ts` | Shared KEY_PRESSED outcome for machine |
 | `src/lib/maze/collision.ts` | canMove, nextPosition |
 | `src/lib/game/resolveKeyPress.ts` | Key → move/bump/wrong/ignore |
 | `src/lib/game/createInitialContext.ts` | START/RETRY reset |

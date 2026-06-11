@@ -137,6 +137,26 @@ describe('gameMachine', () => {
     expect(snap.context.retrySalt).toBe(0);
   });
 
+  it('starts on idle head char and moves', () => {
+    const actor = startActor();
+    actor.send({ type: 'KEY_PRESSED', char: 'А' });
+
+    const snap = actor.getSnapshot();
+    expect(snap.matches('playing')).toBe(true);
+    expect(snap.context.position.x).toBeGreaterThan(1);
+    expect(snap.context.lastPressedChar).toBe('А');
+  });
+
+  it('starts on idle non-head char without losing life', () => {
+    const actor = startActor();
+    actor.send({ type: 'KEY_PRESSED', char: 'Я' });
+
+    const snap = actor.getSnapshot();
+    expect(snap.matches('playing')).toBe(true);
+    expect(snap.context.lives).toBe(3);
+    expect(snap.context.position).toEqual({ x: 1, y: 1 });
+  });
+
   it('RETRY increments retrySalt and regenerates', () => {
     const actor = createActor(gameMachine, {
       input: { sessionSeed: SESSION_SEED },

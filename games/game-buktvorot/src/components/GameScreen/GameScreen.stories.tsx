@@ -47,15 +47,21 @@ export const Idle: Story = {
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}
-      message="Нажми «Старт» и печатай буквы направлений"
+      message="Нажми «Старт» или подсвеченную букву на клавиатуре"
+      lastPressedChar={null}
       onStart={() => {}}
     />
   ),
 };
 
+const storyDefaults = {
+  lastPressedChar: null as string | null,
+};
+
 export const Playing: Story = {
   render: () => (
     <GameScreenView
+      {...storyDefaults}
       status="playing"
       level={1}
       lives={3}
@@ -69,9 +75,65 @@ export const Playing: Story = {
   ),
 };
 
+export const TwoColumnPlaying: Story = {
+  render: () => (
+    <GameScreenView
+      {...storyDefaults}
+      status="playing"
+      level={1}
+      lives={3}
+      position={{ x: 2, y: 1 }}
+      {...fixtureMaze}
+      queues={INITIAL_QUEUES}
+      hints={INITIAL_QUEUES}
+      bumpDirection={null}
+      message="Двухколоночный layout — лабиринт слева, клавиатура справа"
+    />
+  ),
+  parameters: { viewport: { defaultViewport: 'desktop' } },
+};
+
+export const LevelStartOverlay: Story = {
+  render: () => (
+    <GameScreenView
+      {...storyDefaults}
+      status="idle"
+      level={1}
+      lives={3}
+      position={proceduralLevel1.start}
+      grid={proceduralLevel1.grid}
+      finishPosition={proceduralLevel1.finish}
+      queues={INITIAL_QUEUES}
+      hints={INITIAL_QUEUES}
+      bumpDirection={null}
+      message="Нажми «Старт» или подсвеченную букву на клавиатуре"
+      onStart={() => {}}
+    />
+  ),
+};
+
+export const NarrowViewport: Story = {
+  render: () => (
+    <GameScreenView
+      {...storyDefaults}
+      status="playing"
+      level={1}
+      lives={3}
+      position={CORE_LOOP_START}
+      {...fixtureMaze}
+      queues={INITIAL_QUEUES}
+      hints={INITIAL_QUEUES}
+      bumpDirection={null}
+      message="Узкий экран — колонка"
+    />
+  ),
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+};
+
 export const ProceduralPlaying: Story = {
   render: () => (
     <GameScreenView
+      {...storyDefaults}
       status="playing"
       level={1}
       lives={3}
@@ -89,6 +151,7 @@ export const ProceduralPlaying: Story = {
 export const InputBlocked: Story = {
   render: () => (
     <GameScreenView
+      {...storyDefaults}
       status="inputBlocked"
       level={1}
       lives={2}
@@ -97,6 +160,7 @@ export const InputBlocked: Story = {
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}
+      lastPressedChar="Я"
       message="«Я» — попробуй букву с карты"
     />
   ),
@@ -105,6 +169,7 @@ export const InputBlocked: Story = {
 export const MoveFeedback: Story = {
   render: () => (
     <GameScreenView
+      {...storyDefaults}
       status="playing"
       level={1}
       lives={3}
@@ -121,6 +186,7 @@ export const MoveFeedback: Story = {
 export const BumpFeedback: Story = {
   render: () => (
     <GameScreenView
+      {...storyDefaults}
       status="playing"
       level={1}
       lives={3}
@@ -137,6 +203,7 @@ export const BumpFeedback: Story = {
 export const LostEncouragement: Story = {
   render: () => (
     <GameScreenView
+      {...storyDefaults}
       status="lost"
       level={1}
       lives={0}
@@ -154,6 +221,7 @@ export const LostEncouragement: Story = {
 export const LevelComplete: Story = {
   render: () => (
     <GameScreenView
+      {...storyDefaults}
       status="won"
       level={1}
       lives={2}
@@ -171,6 +239,7 @@ export const LevelComplete: Story = {
 export const WonThenNext: Story = {
   render: () => (
     <GameScreenView
+      {...storyDefaults}
       status="playing"
       level={2}
       lives={3}

@@ -1,0 +1,79 @@
+.shell {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 72rem;
+  padding: 1rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+    gap: 1.25rem;
+  }
+}
+
+.mazeColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.mazeWrap {
+  position: relative;
+}
+
+.message {
+  text-align: center;
+  font-size: 1.125rem;
+  color: #475569;
+}
+
+.sideColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.controlsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.startButton {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  background: #3b82f6;
+  padding: 0.5rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.retryButton {
+  composes: startButton;
+  background: #10b981;
+}

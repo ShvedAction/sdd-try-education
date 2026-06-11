@@ -35,5 +35,6 @@ export function createLevelContext(
     grid,
     bumpDirection: null,
     message: message ?? levelStartMessage(level),
+    lastPressedChar: null,
   };
 }

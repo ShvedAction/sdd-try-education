@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --dir-up: #3b82f6;
+  --dir-down: #16a34a;
+  --dir-left: #d97706;
+  --dir-right: #9333ea;
+}
+
 body {
   @apply min-h-screen bg-slate-50 text-slate-900 antialiased;
 }
