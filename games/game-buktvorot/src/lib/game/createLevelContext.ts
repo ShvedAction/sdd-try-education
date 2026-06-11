@@ -1,4 +1,6 @@
-import { CORE_LOOP_FINISH, CORE_LOOP_MAZE, CORE_LOOP_START } from '../maze/fixtures/coreLoopMaze';
+import { deriveLevelSeed } from '../maze/deriveLevelSeed';
+import { generateMaze } from '../maze/generateMaze';
+import { getMinPathLength } from '../maze/getMinPathLength';
 import { INITIAL_QUEUES } from '../maze/fixtures/coreLoopQueues';
 import type { GameMachineContext } from '../../machines/gameMachine';
 import type { GameStatus } from '../../types';
@@ -6,15 +8,23 @@ import { levelStartMessage } from './messages';
 
 export function createLevelContext(
   level: number,
+  sessionSeed: number,
+  retrySalt = 0,
   status: GameStatus = 'playing',
   message?: string,
 ): GameMachineContext {
+  const levelSeed = deriveLevelSeed(sessionSeed, level) + retrySalt;
+  const minPathLength = getMinPathLength(level);
+  const { grid, start, finish } = generateMaze(levelSeed, { minPathLength });
+
   return {
     status,
     level,
+    sessionSeed,
+    retrySalt,
     lives: 3,
-    position: { ...CORE_LOOP_START },
-    finishPosition: { ...CORE_LOOP_FINISH },
+    position: { ...start },
+    finishPosition: { ...finish },
     queues: {
       up: [...INITIAL_QUEUES.up],
       down: [...INITIAL_QUEUES.down],
@@ -22,7 +32,7 @@ export function createLevelContext(
       right: [...INITIAL_QUEUES.right],
     },
     refillCursors: { up: 0, down: 0, left: 0, right: 0 },
-    grid: CORE_LOOP_MAZE,
+    grid,
     bumpDirection: null,
     message: message ?? levelStartMessage(level),
   };

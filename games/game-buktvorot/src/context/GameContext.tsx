@@ -1,5 +1,6 @@
 import { useMachine } from '@xstate/react';
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { DEFAULT_SESSION_SEED } from '../lib/game/createInitialContext';
 import { gameMachine } from '../machines/gameMachine';
 import { mapKeyToChar } from '../lib/keyboard/mapKeyToChar';
 import type { GameProps, GameContextValue, GameStatus } from '../types';
@@ -24,8 +25,10 @@ export function GameProvider({
   children,
   onProgress,
   onComplete,
+  seed,
 }: GameProps & { children: ReactNode }) {
-  const [state, send] = useMachine(gameMachine);
+  const sessionSeed = seed ?? DEFAULT_SESSION_SEED;
+  const [state, send] = useMachine(gameMachine, { input: { sessionSeed } });
   const status = statusFromState(state);
   const isPlaying = state.matches('playing');
   const completedLevelRef = useRef<number | null>(null);
@@ -69,6 +72,8 @@ export function GameProvider({
     level: state.context.level,
     lives: state.context.lives,
     position: state.context.position,
+    grid: state.context.grid,
+    finishPosition: state.context.finishPosition,
     queues: state.context.queues,
     hints: state.context.queues,
     bumpDirection: state.context.bumpDirection,

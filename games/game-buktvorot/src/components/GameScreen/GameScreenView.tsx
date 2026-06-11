@@ -1,4 +1,3 @@
-import { CORE_LOOP_MAZE } from '../../lib/maze/fixtures/coreLoopMaze';
 import type { GameContextValue } from '../../types';
 import { ControlMap } from '../ControlMap/ControlMap';
 import { LevelCompletePanel } from '../LevelCompletePanel/LevelCompletePanel';
@@ -15,6 +14,8 @@ export function GameScreenView({
   status,
   level,
   lives,
+  grid,
+  finishPosition,
   queues,
   hints,
   position,
@@ -35,9 +36,10 @@ export function GameScreenView({
       </header>
 
       <MazeView
-        grid={CORE_LOOP_MAZE}
+        grid={grid}
         position={position}
         hints={hints}
+        finishPosition={finishPosition}
         bumpDirection={bumpDirection}
       />
 

@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { CORE_LOOP_MAZE, CORE_LOOP_START } from '../../lib/maze/fixtures/coreLoopMaze';
 import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
+import { generateMaze } from '../../lib/maze/generateMaze';
 import { MazeView } from './MazeView';
+
+const generated = generateMaze(12345, { minPathLength: 10 });
 
 const meta: Meta<typeof MazeView> = {
   title: 'Components/MazeView',
@@ -19,6 +22,15 @@ const baseArgs = {
 };
 
 export const Playing: Story = { args: baseArgs };
+
+export const GeneratedMaze: Story = {
+  args: {
+    grid: generated.grid,
+    position: generated.start,
+    finishPosition: generated.finish,
+    hints: INITIAL_QUEUES,
+  },
+};
 
 export const AtFinish: Story = {
   args: {

@@ -1,7 +1,8 @@
 # ADR-0003: Procedural maze in MVP
 
 **Дата:** 2026-06-09  
-**Статус:** accepted
+**Статус:** accepted  
+**Реализовано:** spec 006-procedural-maze
 
 ## Контекст
 
@@ -9,11 +10,15 @@
 
 ## Решение
 
-- `generateMaze(seed)` → grid `Cell[][]` (wall | floor)
-- Фиксированные start (top-left area) и finish (bottom-right area) на полу
-- Post-validation: BFS path exists
-- Unit test: 100 random seeds all passable
-- Размер MVP: 15×15 `[ASSUMED]`, уточнить в sdd-specify
+- **Алгоритм:** recursive backtracker (mulberry32 PRNG)
+- **Размер:** 15×15 по умолчанию
+- `generateMaze(seed, { size, minPathLength })` → `{ grid, start, finish, shortestPath }`
+- **Валидация:** BFS — путь существует и `shortestPath >= minPathLength`
+- `getMinPathLength(level) = 12 + level * 2`
+- `deriveLevelSeed(sessionSeed, level)` для уровней
+- До 5 retry при fail генерации
+- Unit test: 100 seeds
+- **Storybook:** `Tools/MazeGeneratorPlayground` — изолированная настройка параметров
 
 ## Отклонено
 
@@ -21,4 +26,4 @@
 
 ## Open
 
-- `[TBD]` Усложнение с номером уровня (больше стен, длиннее путь)
+- `[TBD]` Усложнение **размера** сетки с level (не только min path)

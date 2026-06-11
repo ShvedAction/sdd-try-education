@@ -1,3 +1,5 @@
+import type { MazeGrid } from './lib/maze/types';
+
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
 export type GameStatus = 'idle' | 'playing' | 'inputBlocked' | 'won' | 'lost';
@@ -44,6 +46,8 @@ export interface GameContextValue {
   level: number;
   lives: number;
   position: Position;
+  grid: MazeGrid;
+  finishPosition: Position;
   queues: DirectionQueues;
   hints: DirectionQueues;
   bumpDirection: Direction | null;

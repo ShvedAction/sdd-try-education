@@ -1,5 +1,5 @@
 import { assign, setup } from 'xstate';
-import { createInitialContext } from '../lib/game/createInitialContext';
+import { createInitialContext, DEFAULT_SESSION_SEED } from '../lib/game/createInitialContext';
 import { createLevelContext } from '../lib/game/createLevelContext';
 import { formatKeyFeedback } from '../lib/game/formatKeyFeedback';
 import { isAtFinish } from '../lib/game/isAtFinish';
@@ -14,6 +14,8 @@ import type { MazeGrid } from '../lib/maze/types';
 export interface GameMachineContext {
   status: GameStatus;
   level: number;
+  sessionSeed: number;
+  retrySalt: number;
   lives: number;
   position: Position;
   finishPosition: Position;
@@ -29,6 +31,10 @@ export type GameMachineEvent =
   | { type: 'KEY_PRESSED'; char: string }
   | { type: 'RETRY' }
   | { type: 'NEXT_LEVEL' };
+
+export interface GameMachineInput {
+  sessionSeed: number;
+}
 
 function evaluateKeyPress(context: GameMachineContext, char: string) {
   return resolveKeyPress(char, context.queues, context.position, context.grid);
@@ -63,6 +69,7 @@ export const gameMachine = setup({
   types: {
     context: {} as GameMachineContext,
     events: {} as GameMachineEvent,
+    input: {} as GameMachineInput,
   },
   guards: {
     isMoveToFinish: ({ context, event }) => {
@@ -85,15 +92,26 @@ export const gameMachine = setup({
 }).createMachine({
   id: 'game',
   initial: 'idle',
-  context: {
-    ...createInitialContext('idle', 'Нажми «Старт» и печатай буквы направлений'),
-  },
+  context: ({ input }) =>
+    createInitialContext(
+      input.sessionSeed ?? DEFAULT_SESSION_SEED,
+      'idle',
+      'Нажми «Старт» и печатай буквы направлений',
+    ),
   states: {
     idle: {
       on: {
         START: {
           target: 'playing',
-          actions: assign(() => createInitialContext('playing')),
+          actions: assign(({ context }) =>
+            createLevelContext(
+              1,
+              context.sessionSeed,
+              0,
+              'playing',
+              levelStartMessage(1),
+            ),
+          ),
         },
       },
     },
@@ -182,7 +200,13 @@ export const gameMachine = setup({
           target: 'playing',
           actions: assign(({ context }) => {
             const nextLevel = context.level + 1;
-            return createLevelContext(nextLevel, 'playing', levelStartMessage(nextLevel));
+            return createLevelContext(
+              nextLevel,
+              context.sessionSeed,
+              0,
+              'playing',
+              levelStartMessage(nextLevel),
+            );
           }),
         },
       },
@@ -191,8 +215,14 @@ export const gameMachine = setup({
       on: {
         RETRY: {
           target: 'playing',
-          actions: assign(() =>
-            createInitialContext('playing', 'Поехали снова!'),
+          actions: assign(({ context }) =>
+            createLevelContext(
+              1,
+              context.sessionSeed,
+              context.retrySalt + 1,
+              'playing',
+              'Поехали снова!',
+            ),
           ),
         },
       },

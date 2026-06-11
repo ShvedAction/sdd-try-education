@@ -1,7 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { CORE_LOOP_FINISH, CORE_LOOP_START } from '../../lib/maze/fixtures/coreLoopMaze';
+import {
+  CORE_LOOP_FINISH,
+  CORE_LOOP_MAZE,
+  CORE_LOOP_START,
+} from '../../lib/maze/fixtures/coreLoopMaze';
 import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
 import { WIN_MESSAGE, levelStartMessage } from '../../lib/game/messages';
+import { deriveLevelSeed } from '../../lib/maze/deriveLevelSeed';
+import { generateMaze } from '../../lib/maze/generateMaze';
+import { getMinPathLength } from '../../lib/maze/getMinPathLength';
 import { GameProvider } from '../../context/GameContext';
 import { GameScreen } from './GameScreen';
 import { GameScreenView } from './GameScreenView';
@@ -15,13 +22,28 @@ const meta: Meta<typeof GameScreen> = {
 export default meta;
 type Story = StoryObj<typeof GameScreen>;
 
+const fixtureMaze = {
+  grid: CORE_LOOP_MAZE,
+  finishPosition: CORE_LOOP_FINISH,
+};
+
+const proceduralLevel1 = generateMaze(deriveLevelSeed(42, 1), {
+  minPathLength: getMinPathLength(1),
+});
+
+const proceduralLevel2 = generateMaze(deriveLevelSeed(42, 2), {
+  minPathLength: getMinPathLength(2),
+});
+
 export const Idle: Story = {
   render: () => (
     <GameScreenView
       status="idle"
       level={1}
       lives={3}
-      position={CORE_LOOP_START}
+      position={proceduralLevel1.start}
+      grid={proceduralLevel1.grid}
+      finishPosition={proceduralLevel1.finish}
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}
@@ -38,10 +60,28 @@ export const Playing: Story = {
       level={1}
       lives={3}
       position={{ x: 2, y: 1 }}
+      {...fixtureMaze}
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}
       message="Печатай буквы, чтобы двигаться"
+    />
+  ),
+};
+
+export const ProceduralPlaying: Story = {
+  render: () => (
+    <GameScreenView
+      status="playing"
+      level={1}
+      lives={3}
+      position={proceduralLevel1.start}
+      grid={proceduralLevel1.grid}
+      finishPosition={proceduralLevel1.finish}
+      queues={INITIAL_QUEUES}
+      hints={INITIAL_QUEUES}
+      bumpDirection={null}
+      message="Процедурный лабиринт — уровень 1"
     />
   ),
 };
@@ -53,6 +93,7 @@ export const InputBlocked: Story = {
       level={1}
       lives={2}
       position={CORE_LOOP_START}
+      {...fixtureMaze}
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}
@@ -68,6 +109,7 @@ export const MoveFeedback: Story = {
       level={1}
       lives={3}
       position={{ x: 2, y: 1 }}
+      {...fixtureMaze}
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}
@@ -83,6 +125,7 @@ export const BumpFeedback: Story = {
       level={1}
       lives={3}
       position={CORE_LOOP_START}
+      {...fixtureMaze}
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection="up"
@@ -98,6 +141,7 @@ export const LostEncouragement: Story = {
       level={1}
       lives={0}
       position={CORE_LOOP_START}
+      {...fixtureMaze}
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}
@@ -114,6 +158,7 @@ export const LevelComplete: Story = {
       level={1}
       lives={2}
       position={CORE_LOOP_FINISH}
+      {...fixtureMaze}
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}
@@ -129,7 +174,9 @@ export const WonThenNext: Story = {
       status="playing"
       level={2}
       lives={3}
-      position={CORE_LOOP_START}
+      position={proceduralLevel2.start}
+      grid={proceduralLevel2.grid}
+      finishPosition={proceduralLevel2.finish}
       queues={INITIAL_QUEUES}
       hints={INITIAL_QUEUES}
       bumpDirection={null}

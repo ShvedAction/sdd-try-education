@@ -21,7 +21,11 @@
 | `src/machines/gameMachine.ts` | States: playing, inputBlocked, won, lost |
 | `src/lib/maze/fixtures/coreLoopMaze.ts` | Fixed 7×7 maze (spec 001) |
 | `src/lib/maze/fixtures/coreLoopQueues.ts` | Initial queues, refill sequences |
-| `src/lib/maze/generateMaze.ts` | Procedural maze from seed (US-006) |
+| `src/lib/maze/generateMaze.ts` | Backtracker + min path validation (US-006) |
+| `src/lib/maze/hasPath.ts` | BFS path + shortestPathLength |
+| `src/lib/maze/deriveLevelSeed.ts` | Seed per level |
+| `src/lib/maze/getMinPathLength.ts` | `12 + level * 2` |
+| `src/components/MazeGeneratorPlayground/` | Storybook sandbox for generator params |
 | `src/lib/maze/collision.ts` | canMove, nextPosition |
 | `src/lib/game/resolveKeyPress.ts` | Key → move/bump/wrong/ignore |
 | `src/lib/game/createInitialContext.ts` | START/RETRY reset |
