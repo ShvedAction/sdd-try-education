@@ -1,7 +1,6 @@
 import type { GameContextValue } from '../../types';
 import { BootcampOverlay } from '../BootcampOverlay/BootcampOverlay';
 import { CurriculumBadge } from '../CurriculumBadge/CurriculumBadge';
-import { ControlMap } from '../ControlMap/ControlMap';
 import { KeyboardMap } from '../KeyboardMap/KeyboardMap';
 import { LevelCompletePanel } from '../LevelCompletePanel/LevelCompletePanel';
 import { LevelStartOverlay } from '../LevelStartOverlay/LevelStartOverlay';
@@ -13,7 +12,6 @@ export interface GameScreenViewProps extends GameContextValue {
   onStart?: () => void;
   onRetry?: () => void;
   onNextLevel?: () => void;
-  showBootcamp?: boolean;
   onDismissBootcamp?: () => void;
 }
 
@@ -23,10 +21,10 @@ export function GameScreenView({
   lives,
   grid,
   finishPosition,
-  queues,
-  hints,
+  cellLabels,
   position,
-  bumpDirection,
+  neighborHighlightChars,
+  highlightSpace,
   message,
   lastPressedChar,
   unlockedLetters,
@@ -38,6 +36,7 @@ export function GameScreenView({
 }: GameScreenViewProps) {
   const showControls = status !== 'won';
   const wrongKeyChar = status === 'inputBlocked' ? lastPressedChar : null;
+  const showNeighborHighlights = status === 'playing' || status === 'inputBlocked';
 
   return (
     <div className={styles.shell}>
@@ -70,9 +69,11 @@ export function GameScreenView({
             <MazeView
               grid={grid}
               position={position}
-              hints={hints}
+              cellLabels={cellLabels}
               finishPosition={finishPosition}
-              bumpDirection={bumpDirection}
+              neighborHighlightChars={
+                showNeighborHighlights ? neighborHighlightChars : []
+              }
             />
             {status === 'idle' && <LevelStartOverlay onStart={onStart} />}
           </div>
@@ -93,21 +94,23 @@ export function GameScreenView({
 
         {showControls && (
           <aside className={styles.sideColumn}>
-            <div className={styles.controlsStack}>
-              <ControlMap queues={queues} inputBlocked={status === 'inputBlocked'} />
-              <KeyboardMap
-                hints={hints}
-                inputBlocked={status === 'inputBlocked'}
-                wrongKeyChar={wrongKeyChar}
-                unlockedLetters={unlockedLetters}
-              />
-            </div>
+            <KeyboardMap
+              highlightChars={showNeighborHighlights ? neighborHighlightChars : []}
+              highlightSpace={showNeighborHighlights && highlightSpace}
+              inputBlocked={status === 'inputBlocked'}
+              wrongKeyChar={wrongKeyChar}
+              unlockedLetters={unlockedLetters}
+            />
           </aside>
         )}
       </div>
 
       {showBootcamp && onDismissBootcamp && (
-        <BootcampOverlay hints={hints} onDismiss={onDismissBootcamp} />
+        <BootcampOverlay
+          highlightChars={neighborHighlightChars}
+          highlightSpace={highlightSpace}
+          onDismiss={onDismissBootcamp}
+        />
       )}
     </div>
   );

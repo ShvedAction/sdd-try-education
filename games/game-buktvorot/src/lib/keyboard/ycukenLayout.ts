@@ -48,10 +48,13 @@ export const YCUKEN_LAYOUT: readonly KeyboardKeyDef[] = [
 export const YCUKEN_ROW_COUNT = 4;
 export const YCUKEN_COL_COUNT = 12;
 
+import { SPACE_CHAR } from '../curriculum/curriculumOrder';
+
 const CODE_TO_CHAR = Object.fromEntries(YCUKEN_LAYOUT.map((k) => [k.code, k.label]));
 const CHAR_TO_CODE = Object.fromEntries(YCUKEN_LAYOUT.map((k) => [k.label, k.code]));
 
 export function mapKeyToChar(code: string): string | null {
+  if (code === 'Space') return SPACE_CHAR;
   return CODE_TO_CHAR[code] ?? null;
 }
 

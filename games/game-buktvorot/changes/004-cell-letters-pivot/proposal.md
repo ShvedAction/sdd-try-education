@@ -2,7 +2,7 @@
 
 **ID:** changes/004-cell-letters-pivot/  
 **Дата:** 2026-06-11  
-**Статус:** approved  
+**Статус:** implemented (2026-06-09)  
 **Источник:** `docs/brain-dumps/004-cell-letters-idea.md`  
 **Затрагивает:** `docs/sdd/prd.md`, `specs/001-core-loop/spec.md`, `specs/009-typing-curriculum/spec.md`, `docs/adr/0008-cell-letter-movement.md`, `docs/sdd/architecture.md`, `docs/sdd/constitution.md` (при archive)
 

@@ -3,7 +3,6 @@ import { deriveLevelSeed } from '../../lib/maze/deriveLevelSeed';
 import { generateMaze } from '../../lib/maze/generateMaze';
 import { getMinPathLength } from '../../lib/maze/getMinPathLength';
 import type { GeneratedMaze } from '../../lib/maze/types';
-import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
 import { MazeView } from '../MazeView/MazeView';
 import styles from './MazeGeneratorPlayground.module.css';
 
@@ -131,7 +130,7 @@ export function MazeGeneratorPlayground({
         <MazeView
           grid={result.grid}
           position={result.start}
-          hints={INITIAL_QUEUES}
+          cellLabels={new Map()}
           finishPosition={result.finish}
         />
       )}

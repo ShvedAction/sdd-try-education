@@ -74,6 +74,45 @@
   }
 }
 
+.spaceRow {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+
+.spaceDimmed,
+.spaceHighlight,
+.spaceWrong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 70%;
+  justify-content: center;
+  min-height: 1.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #cbd5e1;
+  background: #e2e8f0;
+  opacity: 0.55;
+}
+
+.spaceHighlight {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  opacity: 1;
+}
+
+.spaceWrong {
+  background: #fecaca;
+  border-color: #dc2626;
+  opacity: 1;
+}
+
+.spaceLabel {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #475569;
+}
+
 .legend {
   margin-top: 0.5rem;
   font-size: 0.75rem;

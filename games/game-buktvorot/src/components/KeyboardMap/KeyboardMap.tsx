@@ -1,19 +1,18 @@
 import type { CSSProperties } from 'react';
-import {
-  DIRECTION_COLORS,
-  getDirectionForHeadChar,
-} from '../../lib/styles/directionTokens';
-import type { DirectionQueues } from '../../types';
+import { SPACE_CHAR } from '../../lib/curriculum/curriculumOrder';
 import { YCUKEN_COL_COUNT, YCUKEN_LAYOUT, YCUKEN_ROW_COUNT } from '../../lib/keyboard/ycukenLayout';
+import { SpaceGlyph } from '../SpaceGlyph/SpaceGlyph';
 import styles from './KeyboardMap.module.css';
 
 export interface KeyboardMapProps {
-  hints: DirectionQueues;
+  highlightChars: string[];
+  highlightSpace?: boolean;
   inputBlocked?: boolean;
   wrongKeyChar?: string | null;
-  highlightChars?: string[];
   unlockedLetters?: string[];
 }
+
+const NEIGHBOR_COLOR = '#3b82f6';
 
 function keysByRow() {
   const rows: (typeof YCUKEN_LAYOUT)[number][][] = Array.from({ length: YCUKEN_ROW_COUNT }, () => []);
@@ -26,19 +25,14 @@ function keysByRow() {
 const ROWS = keysByRow();
 
 export function KeyboardMap({
-  hints,
+  highlightChars,
+  highlightSpace = false,
   inputBlocked = false,
   wrongKeyChar = null,
-  highlightChars,
   unlockedLetters,
 }: KeyboardMapProps) {
   const unlockedSet = unlockedLetters ? new Set(unlockedLetters) : null;
-  const activeHighlights = highlightChars ?? [
-    hints.up[0],
-    hints.down[0],
-    hints.left[0],
-    hints.right[0],
-  ];
+  const highlightSet = new Set(highlightChars);
 
   return (
     <div className={`${styles.root} ${inputBlocked ? styles.blocked : ''}`} aria-label="Клавиатура">
@@ -55,35 +49,43 @@ export function KeyboardMap({
             }
 
             const isWrong = wrongKeyChar === key.label;
-            const direction = getDirectionForHeadChar(key.label, hints);
-            const isHead = activeHighlights.includes(key.label) && direction !== null;
+            const isNeighbor = highlightSet.has(key.label);
 
             let className = styles.keyDimmed;
             let style: CSSProperties | undefined;
 
             if (isWrong) {
               className = styles.keyWrong;
-            } else if (isHead && direction) {
+            } else if (isNeighbor) {
               className = styles.keyHead;
-              style = { backgroundColor: DIRECTION_COLORS[direction] };
+              style = { backgroundColor: NEIGHBOR_COLOR };
             } else if (unlockedSet?.has(key.label)) {
               className = styles.keyUnlocked;
             }
 
             return (
-              <span
-                key={key.code}
-                className={className}
-                style={style}
-                title={isHead ? `Направление: ${direction}` : undefined}
-              >
+              <span key={key.code} className={className} style={style}>
                 {key.label}
               </span>
             );
           })}
         </div>
       ))}
-      <p className={styles.legend}>Подсвеченные буквы — направления движения</p>
+      <div className={styles.spaceRow}>
+        <span
+          className={
+            wrongKeyChar === SPACE_CHAR
+              ? styles.spaceWrong
+              : highlightSpace
+                ? styles.spaceHighlight
+                : styles.spaceDimmed
+          }
+        >
+          <SpaceGlyph highlighted={highlightSpace && wrongKeyChar !== SPACE_CHAR} />
+          <span className={styles.spaceLabel}>пробел</span>
+        </span>
+      </div>
+      <p className={styles.legend}>Подсвечены буквы соседних клеток</p>
     </div>
   );
 }

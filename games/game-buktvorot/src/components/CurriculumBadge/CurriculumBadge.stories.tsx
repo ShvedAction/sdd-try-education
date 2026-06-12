@@ -11,14 +11,16 @@ const meta: Meta<typeof CurriculumBadge> = {
 export default meta;
 type Story = StoryObj<typeof CurriculumBadge>;
 
-export const Letters_OALV: Story = {
+export const Letters_OALV_Space: Story = {
   args: {
     letters: getUnlockedLetters(1),
     level: 1,
   },
 };
 
-export const Letters_10: Story = {
+export const Letters_OALV: Story = Letters_OALV_Space;
+
+export const Letters_11: Story = {
   args: {
     letters: getUnlockedLetters(4),
     level: 4,

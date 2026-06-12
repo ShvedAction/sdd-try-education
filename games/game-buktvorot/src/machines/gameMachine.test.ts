@@ -1,27 +1,43 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createActor } from 'xstate';
+import { getFloorNeighbors } from '../lib/cells/getFloorNeighbors';
+import { toCellKey } from '../lib/cells/cellKey';
+import { getUnlockedLetters } from '../lib/curriculum/getUnlockedLetters';
 import { createLevelContext } from '../lib/game/createLevelContext';
 import { WIN_MESSAGE } from '../lib/game/messages';
-import { INITIAL_QUEUES } from '../lib/maze/fixtures/coreLoopQueues';
 import {
   CORE_LOOP_FINISH,
   CORE_LOOP_MAZE,
   CORE_LOOP_START,
 } from '../lib/maze/fixtures/coreLoopMaze';
+import { CORE_LOOP_LABELS } from '../lib/maze/fixtures/coreLoopLabels';
 import { hasPath } from '../lib/maze/hasPath';
 import { gameMachine } from './gameMachine';
 
 const SESSION_SEED = 42;
 
-function withFixtureMaze(overrides: Record<string, unknown> = {}) {
+function withFixtureLevel(overrides: Record<string, unknown> = {}) {
   return {
     ...createLevelContext(4, SESSION_SEED, 0, 'playing'),
     grid: CORE_LOOP_MAZE,
     finishPosition: CORE_LOOP_FINISH,
     position: { ...CORE_LOOP_START },
-    queues: { ...INITIAL_QUEUES },
+    cellLabels: CORE_LOOP_LABELS,
     ...overrides,
   };
+}
+
+function neighborChar(
+  grid: typeof CORE_LOOP_MAZE,
+  cellLabels: ReadonlyMap<string, string>,
+  position: { x: number; y: number },
+  targetNeighbor?: { x: number; y: number },
+) {
+  const neighbors = getFloorNeighbors(grid, position);
+  const pick = targetNeighbor
+    ? neighbors.find((n) => n.x === targetNeighbor.x && n.y === targetNeighbor.y)!
+    : neighbors[0]!;
+  return cellLabels.get(toCellKey(pick))!;
 }
 
 function startActor(input = { sessionSeed: SESSION_SEED }) {
@@ -48,54 +64,36 @@ describe('gameMachine', () => {
     expect(snap.matches('playing')).toBe(true);
     expect(snap.context.lives).toBe(3);
     expect(snap.context.position).toEqual({ x: 1, y: 1 });
+    expect(snap.context.cellLabels.size).toBeGreaterThan(0);
     expect(hasPath(snap.context.grid, snap.context.position, snap.context.finishPosition)).toBe(
       true,
     );
   });
 
-  it('level 1 START uses only curriculum letters ОАЛВ in queues', () => {
+  it('level 1 START uses curriculum symbols in labels', () => {
     const actor = startActor();
     actor.send({ type: 'START' });
-    const allowed = new Set(['О', 'А', 'Л', 'В']);
-    const { queues } = actor.getSnapshot().context;
-    for (const dir of ['up', 'down', 'left', 'right'] as const) {
-      for (const letter of queues[dir]) {
-        expect(allowed.has(letter)).toBe(true);
-      }
+    const allowed = new Set(getUnlockedLetters(1));
+    for (const char of actor.getSnapshot().context.cellLabels.values()) {
+      expect(allowed.has(char)).toBe(true);
     }
   });
 
-  it('moves on correct key', () => {
+  it('moves on neighbor letter', () => {
     const actor = createActor(gameMachine, {
       input: { sessionSeed: SESSION_SEED },
       snapshot: gameMachine.resolveState({
         value: 'playing',
-        context: withFixtureMaze(),
+        context: withFixtureLevel(),
       }),
     });
     actor.start();
-    actor.send({ type: 'KEY_PRESSED', char: 'А' });
+    const char = neighborChar(CORE_LOOP_MAZE, CORE_LOOP_LABELS, CORE_LOOP_START);
+    actor.send({ type: 'KEY_PRESSED', char });
 
     const snap = actor.getSnapshot();
     expect(snap.matches('playing')).toBe(true);
-    expect(snap.context.position).toEqual({ x: 2, y: 1 });
-  });
-
-  it('bumps into wall without losing life', () => {
-    const actor = createActor(gameMachine, {
-      input: { sessionSeed: SESSION_SEED },
-      snapshot: gameMachine.resolveState({
-        value: 'playing',
-        context: withFixtureMaze(),
-      }),
-    });
-    actor.start();
-    actor.send({ type: 'KEY_PRESSED', char: 'Ф' });
-
-    const snap = actor.getSnapshot();
-    expect(snap.context.lives).toBe(3);
-    expect(snap.context.position).toEqual({ x: 1, y: 1 });
-    expect(snap.context.bumpDirection).toBe('up');
+    expect(snap.context.position).not.toEqual(CORE_LOOP_START);
   });
 
   it('blocks input after wrong key then returns to playing', () => {
@@ -115,11 +113,17 @@ describe('gameMachine', () => {
       input: { sessionSeed: SESSION_SEED },
       snapshot: gameMachine.resolveState({
         value: 'playing',
-        context: withFixtureMaze({ position: { x: 4, y: 5 } }),
+        context: withFixtureLevel({ position: { x: 4, y: 5 } }),
       }),
     });
     actor.start();
-    actor.send({ type: 'KEY_PRESSED', char: 'А' });
+    const char = neighborChar(
+      CORE_LOOP_MAZE,
+      CORE_LOOP_LABELS,
+      { x: 4, y: 5 },
+      CORE_LOOP_FINISH,
+    );
+    actor.send({ type: 'KEY_PRESSED', char });
 
     const snap = actor.getSnapshot();
     expect(snap.matches('won')).toBe(true);
@@ -132,7 +136,7 @@ describe('gameMachine', () => {
       input: { sessionSeed: SESSION_SEED },
       snapshot: gameMachine.resolveState({
         value: 'won',
-        context: withFixtureMaze({
+        context: withFixtureLevel({
           level: 1,
           status: 'won',
           message: WIN_MESSAGE,
@@ -150,25 +154,29 @@ describe('gameMachine', () => {
     expect(snap.context.retrySalt).toBe(0);
   });
 
-  it('starts on idle head char and moves', () => {
+  it('starts on idle neighbor letter and moves', () => {
     const actor = startActor();
-    const rightHead = actor.getSnapshot().context.queues.right[0];
-    actor.send({ type: 'KEY_PRESSED', char: rightHead });
+    const idleContext = actor.getSnapshot().context;
+    const char = neighborChar(
+      idleContext.grid,
+      idleContext.cellLabels,
+      idleContext.position,
+    );
+    actor.send({ type: 'KEY_PRESSED', char });
 
     const snap = actor.getSnapshot();
     expect(snap.matches('playing')).toBe(true);
-    expect(snap.context.lastPressedChar).toBe(rightHead);
+    expect(snap.context.lastPressedChar).toBe(char);
     expect(snap.context.position).not.toEqual({ x: 1, y: 1 });
   });
 
-  it('starts on idle non-head char without losing life', () => {
+  it('idle wrong key loses life', () => {
     const actor = startActor();
     actor.send({ type: 'KEY_PRESSED', char: 'Я' });
 
     const snap = actor.getSnapshot();
-    expect(snap.matches('playing')).toBe(true);
-    expect(snap.context.lives).toBe(3);
-    expect(snap.context.position).toEqual({ x: 1, y: 1 });
+    expect(snap.matches('inputBlocked')).toBe(true);
+    expect(snap.context.lives).toBe(2);
   });
 
   it('RETRY increments retrySalt and regenerates', () => {
@@ -176,7 +184,7 @@ describe('gameMachine', () => {
       input: { sessionSeed: SESSION_SEED },
       snapshot: gameMachine.resolveState({
         value: 'lost',
-        context: withFixtureMaze({ status: 'lost', lives: 0, retrySalt: 0 }),
+        context: withFixtureLevel({ status: 'lost', lives: 0, retrySalt: 0 }),
       }),
     });
     actor.start();

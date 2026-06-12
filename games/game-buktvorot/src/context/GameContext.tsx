@@ -1,5 +1,7 @@
 import { useMachine } from '@xstate/react';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { getNeighborHighlightChars } from '../lib/cells/getNeighborLetters';
+import { SPACE_CHAR } from '../lib/curriculum/curriculumOrder';
 import { getUnlockedLetters } from '../lib/curriculum/getUnlockedLetters';
 import { DEFAULT_SESSION_SEED } from '../lib/game/createInitialContext';
 import { gameMachine } from '../machines/gameMachine';
@@ -36,10 +38,18 @@ export function GameProvider({
   const acceptsKeys = state.matches('idle') || state.matches('playing');
   const completedLevelRef = useRef<number | null>(null);
 
+  const neighborHighlightChars = getNeighborHighlightChars(
+    state.context.grid,
+    state.context.position,
+    state.context.cellLabels,
+  );
+  const highlightSpace = neighborHighlightChars.includes(SPACE_CHAR);
+
   const showBootcamp =
     state.matches('playing') &&
     state.context.level === 1 &&
-    !bootcampDismissed;
+    !bootcampDismissed &&
+    highlightSpace;
 
   useEffect(() => {
     onProgress?.({
@@ -82,9 +92,9 @@ export function GameProvider({
     position: state.context.position,
     grid: state.context.grid,
     finishPosition: state.context.finishPosition,
-    queues: state.context.queues,
-    hints: state.context.queues,
-    bumpDirection: state.context.bumpDirection,
+    cellLabels: state.context.cellLabels,
+    neighborHighlightChars,
+    highlightSpace,
     message: state.context.message,
     lastPressedChar: state.context.lastPressedChar,
     unlockedLetters: getUnlockedLetters(state.context.level),

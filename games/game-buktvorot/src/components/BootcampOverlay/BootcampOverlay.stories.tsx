@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
+import { SPACE_CHAR } from '../../lib/curriculum/curriculumOrder';
 import { BootcampOverlay } from './BootcampOverlay';
 
 const meta: Meta<typeof BootcampOverlay> = {
@@ -11,9 +11,21 @@ const meta: Meta<typeof BootcampOverlay> = {
 export default meta;
 type Story = StoryObj<typeof BootcampOverlay>;
 
-export const Step1: Story = {
+export const Default: Story = {
   args: {
-    hints: INITIAL_QUEUES,
+    highlightChars: ['О', 'А'],
+    highlightSpace: false,
     onDismiss: () => {},
+  },
+};
+
+export const SpaceStep: Story = {
+  args: {
+    highlightChars: ['Л', 'В'],
+    highlightSpace: true,
+    onDismiss: () => {},
+  },
+  render: (args) => {
+    return <BootcampOverlay {...args} highlightChars={[SPACE_CHAR]} highlightSpace />;
   },
 };

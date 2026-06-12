@@ -5,46 +5,47 @@
 
 ## Layout
 
-**Desktop (≥768px):** две колонки — слева лабиринт + статус, справа `ControlMap` + `KeyboardMap`.
+**Desktop (≥768px):** две колонки — слева лабиринт + статус, справа `KeyboardMap`.
 
-**Узкий экран:** колонка (лабиринт → управление); кнопки **Старт** / **Retry** в header.
+**Узкий экран:** колонка (лабиринт → клавиатура); кнопки **Старт** / **Retry** в header.
 
-1. **Верх:** заголовок, уровень, кнопка действия, жизни (♡)
-2. **Лабиринт:** персонаж + `DirectionHints`; в `idle` — `LevelStartOverlay`
-3. **Панель управления:** крест очередей + схема ЙЦУКЕН с цветами направлений
-4. **Уровень 1:** опциональный `BootcampOverlay` (skippable)
+1. **Верх:** заголовок, уровень, `CurriculumBadge`, жизни (♡)
+2. **Лабиринт:** буква на каждой floor-клетке; `SpaceGlyph` для пробела; в `idle` — `LevelStartOverlay`
+3. **Клавиатура:** схема ЙЦУКЕН; подсветка букв **соседних клеток**; spacebar при соседе с пробелом
+4. **Уровень 1:** опциональный `BootcampOverlay` (skippable), шаг про пробел
 
 ## Визуал
 
 - Чёткие стены vs пол (высокий контраст)
-- Буквы крупные (≥ 24px в лабиринте, ≥ 20px в очередях)
-- Цвета направлений (CSS vars): up синий, down зелёный, left оранжевый, right фиолетовый
-- `KeyboardMap`: головные буквы подсвечены; ошибочная клавиша — красный flash
+- Буквы крупные (≥ 24px в лабиринте)
+- `SpaceGlyph` — mini-spacebar на клетке и в bootcamp
+- `KeyboardMap`: соседние буквы подсвечены; ошибочная клавиша — красный flash
 
 ## Feedback
 
 | Событие | UX |
 |---------|-----|
-| Верный шаг | Лёгкая анимация движения + сообщение «`А` → вправо» |
-| Стена | Короткий bump + «`Ф` — стена вверх» |
-| Неверная буква | Потухшее сердце + «`Я` — попробуй букву с карты» |
-| Блок 1 с | Визуальный lock на карте управления |
+| Верный шаг | Лёгкая анимация движения + «`А` — шаг» / «Пробел — шаг» |
+| Неверная буква | Потухшее сердце + «`Я` — попробуй букву на соседней клетке» |
+| Блок 1 с | Визуальный lock на клавиатуре |
 | Победа | Звезда + «Отлично!» |
 
 ## Storybook states
 
 | Component | States |
 |-----------|--------|
-| `MazeView` | Playing, BumpUp, BumpDown, BumpLeft, BumpRight |
-| `ControlMap` | Default, HeadHighlighted, InputBlocked |
-| `DirectionHints` | HintsVisible (через MazeView) |
+| `MazeView` | CellLettersLevel1, CellLettersWithSpace, Playing |
+| `KeyboardMap` | NeighborLetters, NeighborWithSpace, WrongKeyFlash, InputBlocked |
+| `SpaceGlyph` | Default, Highlighted |
 | `LivesIndicator` | Lives3, Lives2, Lives1, Lives0 |
-| `KeyboardMap` | Default, HeadsHighlighted, WrongKeyFlash, InputBlocked |
-| `BootcampOverlay` | Step1 |
-| `GameScreen` | TwoColumnPlaying, LevelStartOverlay, NarrowViewport, LevelComplete |
+| `BootcampOverlay` | SpaceStep |
+| `GameScreen` | CellLettersPlaying, TwoColumnPlaying, LevelStartOverlay, LevelComplete |
+| `LabelingPlayground` | Playground |
+| `ControlMap` | Deprecated (legacy spec 001) |
 
 ## Anti-patterns
 
-- Наказание за стену (жизни)
+- Очереди направлений как основной UI (legacy)
 - Мелкие буквы
 - Таймер давления на весь уровень
+- Наказание за «стену» — нет bump в spec 013

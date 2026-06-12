@@ -1,6 +1,6 @@
 # Tasks: change 004 — документы (pre-implement)
 
-**Статус:** approved — следующий шаг `sdd-specify` → spec 013
+**Статус:** implemented (2026-06-09)
 
 ## Phase 0: Approval
 
@@ -17,15 +17,15 @@
 ## Phase 2: Tasks & implement
 
 - [x] `sdd-tasks` → `specs/013-cell-letters/tasks.md` (T001–T051)
-- [ ] Implement по tasks.md (Phase 1…10)
-- [ ] `labelMazeCells`, `generateLevel`, `resolveCellKeyPress`
-- [ ] `MazeView` full grid letters; `KeyboardMap` neighbor highlight
-- [ ] Remove queue state from machine
-- [ ] Tests: INV-013, level 1 four-way, generateLevel retry
+- [x] Implement по tasks.md (Phase 1…10)
+- [x] `labelMazeCells`, `generateLevel`, `resolveCellKeyPress`
+- [x] `MazeView` full grid letters; `KeyboardMap` neighbor highlight
+- [x] Remove queue state from machine
+- [x] Tests: INV-013, level 1 four-way, generateLevel retry
 
 ## Phase 3: Archive change 004
 
-- [ ] spec 001 → superseded by 013
-- [ ] spec 009 — pool only, no queues
-- [ ] constitution, architecture
-- [ ] proposal → archived
+- [x] spec 001 → superseded by 013
+- [x] spec 009 — pool only, no queues (runtime)
+- [x] constitution, architecture, ux-principles
+- [x] proposal → implemented

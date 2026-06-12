@@ -14,9 +14,9 @@ const EMPTY_SEQUENCES: Record<Direction, string[]> = {
 };
 
 describe('buildInitialQueues', () => {
-  it('level 1 uses only ОАЛВ', () => {
+  it('level 1 uses only ОАЛВ and space from pool', () => {
     const queues = buildInitialQueues(1, 42);
-    const allowed = new Set(['О', 'А', 'Л', 'В']);
+    const allowed = new Set(getUnlockedLetters(1));
     for (const dir of ['up', 'down', 'left', 'right'] as const) {
       for (const letter of queues[dir]) {
         expect(allowed.has(letter)).toBe(true);

@@ -48,9 +48,9 @@ export interface GameContextValue {
   position: Position;
   grid: MazeGrid;
   finishPosition: Position;
-  queues: DirectionQueues;
-  hints: DirectionQueues;
-  bumpDirection: Direction | null;
+  cellLabels: ReadonlyMap<string, string>;
+  neighborHighlightChars: string[];
+  highlightSpace: boolean;
   message: string;
   lastPressedChar: string | null;
   unlockedLetters: string[];

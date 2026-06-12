@@ -5,7 +5,7 @@ import { ControlMap } from './ControlMap';
 const meta: Meta<typeof ControlMap> = {
   title: 'Components/ControlMap',
   component: ControlMap,
-  parameters: { layout: 'centered' },
+  parameters: { layout: 'centered', docs: { description: { component: 'Deprecated — legacy queue UI (spec 001).' } } },
 };
 
 export default meta;

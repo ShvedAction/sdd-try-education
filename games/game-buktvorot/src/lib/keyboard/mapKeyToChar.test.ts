@@ -48,9 +48,12 @@ describe('mapKeyToChar', () => {
     expect(MAPPED_RUSSIAN_LETTERS).toContain('Ю');
   });
 
+  it('maps spacebar to space character', () => {
+    expect(mapKeyToChar('Space')).toBe(' ');
+  });
+
   it('returns null for unknown keys', () => {
     expect(mapKeyToChar('KeyZ')).toBe('Я');
-    expect(mapKeyToChar('Space')).toBeNull();
     expect(mapKeyToChar('Digit1')).toBeNull();
   });
 });

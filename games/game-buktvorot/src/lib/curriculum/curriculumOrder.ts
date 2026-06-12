@@ -1,9 +1,12 @@
-/** Pedagogical unlock order: home row by finger → upper/lower rows. Spec 009. */
+/** Pedagogical unlock order: home row by finger → upper/lower rows. Spec 009 / 013. */
+export const SPACE_CHAR = ' ' as const;
+
 export const CURRICULUM_ORDER = [
   'О',
   'А',
   'Л',
   'В',
+  SPACE_CHAR,
   'Ы',
   'Д',
   'Ф',

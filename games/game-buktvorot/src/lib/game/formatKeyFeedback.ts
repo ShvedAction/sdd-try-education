@@ -1,29 +1,13 @@
-import type { Direction } from '../../types';
-import type { ResolveKeyPressType } from './resolveKeyPress';
+import type { ResolveCellKeyPressType } from './resolveCellKeyPress';
 
-const DIRECTION_LABEL: Record<Direction, string> = {
-  up: 'вверх',
-  down: 'вниз',
-  left: 'влево',
-  right: 'вправо',
-};
-
-export function formatKeyFeedback(
-  char: string,
-  type: ResolveKeyPressType,
-  direction?: Direction,
-): string {
+export function formatKeyFeedback(char: string, type: ResolveCellKeyPressType): string {
   switch (type) {
     case 'move':
-      return direction
-        ? `«${char}» → ${DIRECTION_LABEL[direction]}`
-        : `«${char}» — шаг`;
-    case 'bump':
-      return direction
-        ? `«${char}» — стена ${DIRECTION_LABEL[direction]}`
-        : `«${char}» — стена`;
+      return char === ' ' ? 'Пробел — шаг' : `«${char}» — шаг`;
     case 'wrong':
-      return `«${char}» — попробуй букву с карты`;
+      return char === ' '
+        ? 'Пробел — попробуй соседнюю клетку'
+        : `«${char}» — попробуй букву на соседней клетке`;
     case 'ignore':
       return '';
   }

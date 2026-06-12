@@ -1,29 +1,34 @@
 import { useEffect, useState } from 'react';
-import type { DirectionQueues } from '../../types';
 import { KeyboardMap } from '../KeyboardMap/KeyboardMap';
 import styles from './BootcampOverlay.module.css';
 
 const STEPS = [
   {
-    title: 'Буквы — это направления',
-    body: 'Сначала четыре буквы О А Л В — подсвеченные на клавиатуре. Они показывают, куда пойдёт персонаж: вверх, вниз, влево или вправо.',
+    title: 'Буквы на клетках',
+    body: 'На каждой клетке лабиринта — буква. Печатай букву с соседней клетки, куда хочешь шагнуть.',
   },
   {
-    title: 'Печатай на клавиатуре',
-    body: 'Нажми нужную букву на физической клавиатуре. Если путь свободен — шаг вперёд. Стена — только подсказка, жизнь не теряется.',
+    title: 'Пробел — тоже клавиша',
+    body: 'Если на соседней клетке отмечен пробел — нажми длинную клавишу внизу (Space).',
+    space: true,
   },
   {
     title: 'Дойди до звезды',
-    body: 'Следуй подсказкам, не торопись и дойди до финиша. Ошибся — попробуй другую подсвеченную букву.',
+    body: 'Смотри на поле, выбирай соседнюю букву и иди к финишу. Ошибся — попробуй другую.',
   },
 ] as const;
 
 export interface BootcampOverlayProps {
-  hints: DirectionQueues;
+  highlightChars: string[];
+  highlightSpace?: boolean;
   onDismiss: () => void;
 }
 
-export function BootcampOverlay({ hints, onDismiss }: BootcampOverlayProps) {
+export function BootcampOverlay({
+  highlightChars,
+  highlightSpace = false,
+  onDismiss,
+}: BootcampOverlayProps) {
   const [step, setStep] = useState(0);
   const isLast = step >= STEPS.length - 1;
   const current = STEPS[step];
@@ -46,7 +51,10 @@ export function BootcampOverlay({ hints, onDismiss }: BootcampOverlayProps) {
         </div>
         <h2 className={styles.title}>{current.title}</h2>
         <p className={styles.body}>{current.body}</p>
-        <KeyboardMap hints={hints} highlightChars={[hints.up[0], hints.right[0]]} />
+        <KeyboardMap
+          highlightChars={'space' in current ? [] : highlightChars.slice(0, 2)}
+          highlightSpace={'space' in current ? true : highlightSpace}
+        />
         <div className={styles.actions}>
           <button type="button" className={styles.secondary} onClick={onDismiss}>
             Пропустить

@@ -11,6 +11,7 @@ export interface ResolveKeyPressResult {
 
 const DIRECTIONS: Direction[] = ['up', 'down', 'left', 'right'];
 
+/** @deprecated Spec 001 queue model — use `resolveCellKeyPress` (spec 013). */
 export function resolveKeyPress(
   char: string,
   queues: DirectionQueues,

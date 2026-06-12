@@ -1,16 +1,16 @@
+import type { ComponentProps } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import type { GameStatus } from '../../types';
 import {
   CORE_LOOP_FINISH,
   CORE_LOOP_MAZE,
   CORE_LOOP_START,
 } from '../../lib/maze/fixtures/coreLoopMaze';
-import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
+import { CORE_LOOP_LABELS } from '../../lib/maze/fixtures/coreLoopLabels';
 import { WIN_MESSAGE, levelStartMessage } from '../../lib/game/messages';
-import { buildInitialQueues } from '../../lib/curriculum/buildInitialQueues';
 import { getUnlockedLetters } from '../../lib/curriculum/getUnlockedLetters';
-import { deriveLevelSeed } from '../../lib/maze/deriveLevelSeed';
-import { generateMaze } from '../../lib/maze/generateMaze';
-import { getMinPathLength } from '../../lib/maze/getMinPathLength';
+import { generateLevel } from '../../lib/level/generateLevel';
+import { cellHighlightProps } from '../../storybook/cellLettersStoryHelpers';
 import { GameProvider } from '../../context/GameContext';
 import { GameScreen } from './GameScreen';
 import { GameScreenView } from './GameScreenView';
@@ -24,37 +24,12 @@ const meta: Meta<typeof GameScreen> = {
 export default meta;
 type Story = StoryObj<typeof GameScreen>;
 
+const proceduralLevel1 = generateLevel(1, 42);
+const proceduralLevel2 = generateLevel(2, 42);
+
 const fixtureMaze = {
   grid: CORE_LOOP_MAZE,
   finishPosition: CORE_LOOP_FINISH,
-};
-
-const proceduralLevel1 = generateMaze(deriveLevelSeed(42, 1), {
-  minPathLength: getMinPathLength(1),
-});
-
-const proceduralLevel2 = generateMaze(deriveLevelSeed(42, 2), {
-  minPathLength: getMinPathLength(2),
-});
-
-export const Idle: Story = {
-  render: () => (
-    <GameScreenView
-      status="idle"
-      level={1}
-      lives={3}
-      position={proceduralLevel1.start}
-      grid={proceduralLevel1.grid}
-      finishPosition={proceduralLevel1.finish}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message="Нажми «Старт» или подсвеченную букву на клавиатуре"
-      lastPressedChar={null}
-      unlockedLetters={getUnlockedLetters(1)}
-      onStart={() => {}}
-    />
-  ),
 };
 
 const storyDefaults = {
@@ -62,22 +37,59 @@ const storyDefaults = {
   unlockedLetters: getUnlockedLetters(1),
 };
 
-const curriculumLevel1Queues = buildInitialQueues(1, 42);
-const curriculumLevel5Queues = buildInitialQueues(5, 100);
+function viewProps(
+  overrides: Partial<ComponentProps<typeof GameScreenView>> & {
+    status: GameStatus;
+    level: number;
+    lives: number;
+    position: { x: number; y: number };
+    message: string;
+    grid?: typeof CORE_LOOP_MAZE;
+    cellLabels?: typeof CORE_LOOP_LABELS;
+  },
+): ComponentProps<typeof GameScreenView> {
+  const grid = overrides.grid ?? CORE_LOOP_MAZE;
+  const position = overrides.position;
+  const cellLabels = overrides.cellLabels ?? CORE_LOOP_LABELS;
+  return {
+    ...storyDefaults,
+    ...fixtureMaze,
+    ...cellHighlightProps(grid, position, cellLabels),
+    ...overrides,
+    grid,
+    position,
+    cellLabels,
+  };
+}
+
+export const Idle: Story = {
+  render: () => (
+    <GameScreenView
+      {...viewProps({
+        status: 'idle',
+        level: 1,
+        lives: 3,
+        position: proceduralLevel1.start,
+        grid: proceduralLevel1.grid,
+        finishPosition: proceduralLevel1.finish,
+        cellLabels: proceduralLevel1.cellLabels,
+        message: 'Нажми «Старт» или букву на соседней клетке',
+        onStart: () => {},
+      })}
+    />
+  ),
+};
 
 export const Playing: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      status="playing"
-      level={1}
-      lives={3}
-      position={{ x: 2, y: 1 }}
-      {...fixtureMaze}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message="Печатай буквы, чтобы двигаться"
+      {...viewProps({
+        status: 'playing',
+        level: 1,
+        lives: 3,
+        position: { x: 2, y: 1 },
+        message: 'Печатай буквы соседних клеток',
+      })}
     />
   ),
 };
@@ -85,74 +97,67 @@ export const Playing: Story = {
 export const TwoColumnPlaying: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      status="playing"
-      level={1}
-      lives={3}
-      position={{ x: 2, y: 1 }}
-      {...fixtureMaze}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message="Двухколоночный layout — лабиринт слева, клавиатура справа"
+      {...viewProps({
+        status: 'playing',
+        level: 1,
+        lives: 3,
+        position: { x: 2, y: 1 },
+        message: 'Двухколоночный layout — лабиринт слева, клавиатура справа',
+      })}
     />
   ),
   parameters: { viewport: { defaultViewport: 'desktop' } },
 };
 
+export const CellLettersPlaying: Story = {
+  render: () => (
+    <GameScreenView
+      {...viewProps({
+        status: 'playing',
+        level: 1,
+        lives: 3,
+        position: proceduralLevel1.start,
+        grid: proceduralLevel1.grid,
+        finishPosition: proceduralLevel1.finish,
+        cellLabels: proceduralLevel1.cellLabels,
+        message: 'Буквы на всех клетках поля',
+      })}
+    />
+  ),
+};
+
+export const CellLettersLevel1: Story = {
+  render: () => (
+    <GameScreenView
+      {...viewProps({
+        status: 'playing',
+        level: 1,
+        lives: 3,
+        position: proceduralLevel1.start,
+        grid: proceduralLevel1.grid,
+        finishPosition: proceduralLevel1.finish,
+        cellLabels: proceduralLevel1.cellLabels,
+        message: 'Уровень 1 — О А Л В + пробел',
+        unlockedLetters: getUnlockedLetters(1),
+      })}
+    />
+  ),
+};
+
 export const LevelStartOverlay: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      status="idle"
-      level={1}
-      lives={3}
-      position={proceduralLevel1.start}
-      grid={proceduralLevel1.grid}
-      finishPosition={proceduralLevel1.finish}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message="Нажми «Старт» или подсвеченную букву на клавиатуре"
-      onStart={() => {}}
-    />
-  ),
-};
-
-export const CurriculumLevel1: Story = {
-  render: () => (
-    <GameScreenView
-      {...storyDefaults}
-      status="playing"
-      level={1}
-      lives={3}
-      position={proceduralLevel1.start}
-      grid={proceduralLevel1.grid}
-      finishPosition={proceduralLevel1.finish}
-      queues={curriculumLevel1Queues}
-      hints={curriculumLevel1Queues}
-      bumpDirection={null}
-      message="Уровень 1 — буквы О А Л В"
-      unlockedLetters={getUnlockedLetters(1)}
-    />
-  ),
-};
-
-export const CurriculumLevel5: Story = {
-  render: () => (
-    <GameScreenView
-      {...storyDefaults}
-      status="playing"
-      level={5}
-      lives={3}
-      position={proceduralLevel1.start}
-      grid={proceduralLevel1.grid}
-      finishPosition={proceduralLevel1.finish}
-      queues={curriculumLevel5Queues}
-      hints={curriculumLevel5Queues}
-      bumpDirection={null}
-      message="Уровень 5 — 12 букв curriculum"
-      unlockedLetters={getUnlockedLetters(5)}
+      {...viewProps({
+        status: 'idle',
+        level: 1,
+        lives: 3,
+        position: proceduralLevel1.start,
+        grid: proceduralLevel1.grid,
+        finishPosition: proceduralLevel1.finish,
+        cellLabels: proceduralLevel1.cellLabels,
+        message: 'Нажми «Старт» или букву на соседней клетке',
+        onStart: () => {},
+      })}
     />
   ),
 };
@@ -160,16 +165,13 @@ export const CurriculumLevel5: Story = {
 export const NarrowViewport: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      status="playing"
-      level={1}
-      lives={3}
-      position={CORE_LOOP_START}
-      {...fixtureMaze}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message="Узкий экран — колонка"
+      {...viewProps({
+        status: 'playing',
+        level: 1,
+        lives: 3,
+        position: CORE_LOOP_START,
+        message: 'Узкий экран — колонка',
+      })}
     />
   ),
   parameters: { viewport: { defaultViewport: 'mobile1' } },
@@ -178,17 +180,16 @@ export const NarrowViewport: Story = {
 export const ProceduralPlaying: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      status="playing"
-      level={1}
-      lives={3}
-      position={proceduralLevel1.start}
-      grid={proceduralLevel1.grid}
-      finishPosition={proceduralLevel1.finish}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message="Процедурный лабиринт — уровень 1"
+      {...viewProps({
+        status: 'playing',
+        level: 1,
+        lives: 3,
+        position: proceduralLevel1.start,
+        grid: proceduralLevel1.grid,
+        finishPosition: proceduralLevel1.finish,
+        cellLabels: proceduralLevel1.cellLabels,
+        message: 'Процедурный лабиринт — уровень 1',
+      })}
     />
   ),
 };
@@ -196,17 +197,14 @@ export const ProceduralPlaying: Story = {
 export const InputBlocked: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      status="inputBlocked"
-      level={1}
-      lives={2}
-      position={CORE_LOOP_START}
-      {...fixtureMaze}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      lastPressedChar="Я"
-      message="«Я» — попробуй букву с карты"
+      {...viewProps({
+        status: 'inputBlocked',
+        level: 1,
+        lives: 2,
+        position: CORE_LOOP_START,
+        lastPressedChar: 'Я',
+        message: '«Я» — попробуй букву на соседней клетке',
+      })}
     />
   ),
 };
@@ -214,33 +212,13 @@ export const InputBlocked: Story = {
 export const MoveFeedback: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      status="playing"
-      level={1}
-      lives={3}
-      position={{ x: 2, y: 1 }}
-      {...fixtureMaze}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message="«А» → вправо"
-    />
-  ),
-};
-
-export const BumpFeedback: Story = {
-  render: () => (
-    <GameScreenView
-      {...storyDefaults}
-      status="playing"
-      level={1}
-      lives={3}
-      position={CORE_LOOP_START}
-      {...fixtureMaze}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection="up"
-      message="«Ф» — стена вверх"
+      {...viewProps({
+        status: 'playing',
+        level: 1,
+        lives: 3,
+        position: { x: 2, y: 1 },
+        message: '«А» — шаг',
+      })}
     />
   ),
 };
@@ -248,17 +226,14 @@ export const BumpFeedback: Story = {
 export const LostEncouragement: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      status="lost"
-      level={1}
-      lives={0}
-      position={CORE_LOOP_START}
-      {...fixtureMaze}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message="Не сдался — нажми «Попробовать снова»!"
-      onRetry={() => {}}
+      {...viewProps({
+        status: 'lost',
+        level: 1,
+        lives: 0,
+        position: CORE_LOOP_START,
+        message: 'Не сдался — нажми «Попробовать снова»!',
+        onRetry: () => {},
+      })}
     />
   ),
 };
@@ -266,17 +241,14 @@ export const LostEncouragement: Story = {
 export const LevelComplete: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      status="won"
-      level={1}
-      lives={2}
-      position={CORE_LOOP_FINISH}
-      {...fixtureMaze}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message={WIN_MESSAGE}
-      onNextLevel={() => {}}
+      {...viewProps({
+        status: 'won',
+        level: 1,
+        lives: 2,
+        position: CORE_LOOP_FINISH,
+        message: WIN_MESSAGE,
+        onNextLevel: () => {},
+      })}
     />
   ),
 };
@@ -284,18 +256,17 @@ export const LevelComplete: Story = {
 export const WonThenNext: Story = {
   render: () => (
     <GameScreenView
-      {...storyDefaults}
-      unlockedLetters={getUnlockedLetters(2)}
-      status="playing"
-      level={2}
-      lives={3}
-      position={proceduralLevel2.start}
-      grid={proceduralLevel2.grid}
-      finishPosition={proceduralLevel2.finish}
-      queues={INITIAL_QUEUES}
-      hints={INITIAL_QUEUES}
-      bumpDirection={null}
-      message={levelStartMessage(2)}
+      {...viewProps({
+        unlockedLetters: getUnlockedLetters(2),
+        status: 'playing',
+        level: 2,
+        lives: 3,
+        position: proceduralLevel2.start,
+        grid: proceduralLevel2.grid,
+        finishPosition: proceduralLevel2.finish,
+        cellLabels: proceduralLevel2.cellLabels,
+        message: levelStartMessage(2),
+      })}
     />
   ),
 };

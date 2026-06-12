@@ -1,34 +1,29 @@
 import type { MazeGrid } from '../../lib/maze/types';
-import type { Direction, DirectionQueues, Position } from '../../types';
+import { SPACE_CHAR } from '../../lib/curriculum/curriculumOrder';
+import { toCellKey } from '../../lib/cells/cellKey';
+import type { Position } from '../../types';
 import { CORE_LOOP_FINISH } from '../../lib/maze/fixtures/coreLoopMaze';
-import { DirectionHints } from '../DirectionHints/DirectionHints';
+import { SpaceGlyph } from '../SpaceGlyph/SpaceGlyph';
 import styles from './MazeView.module.css';
 
 export interface MazeViewProps {
   grid: MazeGrid;
   position: Position;
-  hints: DirectionQueues;
+  cellLabels: ReadonlyMap<string, string>;
   finishPosition?: Position;
-  bumpDirection?: Direction | null;
+  neighborHighlightChars?: string[];
 }
-
-const BUMP_CLASS: Record<Direction, string> = {
-  up: styles.bumpUp,
-  down: styles.bumpDown,
-  left: styles.bumpLeft,
-  right: styles.bumpRight,
-};
 
 export function MazeView({
   grid,
   position,
-  hints,
+  cellLabels,
   finishPosition = CORE_LOOP_FINISH,
-  bumpDirection = null,
+  neighborHighlightChars = [],
 }: MazeViewProps) {
   const rows = grid.length;
   const cols = grid[0]?.length ?? 0;
-  const bumpClass = bumpDirection ? BUMP_CLASS[bumpDirection] : '';
+  const highlightSet = new Set(neighborHighlightChars);
 
   return (
     <div className={styles.wrapper} data-testid="maze-view">
@@ -39,11 +34,25 @@ export function MazeView({
         {grid.map((row, y) =>
           row.map((cell, x) => {
             const isFinish = finishPosition.x === x && finishPosition.y === y;
+            const label = cell === 'floor' ? cellLabels.get(toCellKey({ x, y })) : undefined;
+            const isNeighborHighlight = label !== undefined && highlightSet.has(label);
+
             return (
               <div
                 key={`${x}-${y}`}
                 className={cell === 'wall' ? styles.cellWall : styles.cellFloor}
               >
+                {label !== undefined && (
+                  <span
+                    className={`${styles.letter} ${isNeighborHighlight ? styles.letterHighlight : ''}`}
+                  >
+                    {label === SPACE_CHAR ? (
+                      <SpaceGlyph highlighted={isNeighborHighlight} />
+                    ) : (
+                      label
+                    )}
+                  </span>
+                )}
                 {isFinish && (
                   <span className={styles.finish} aria-label="Финиш">
                     ★
@@ -72,11 +81,8 @@ export function MazeView({
                 style={{ gridColumn: x + 1, gridRow: y + 1 }}
               >
                 {isPlayer && (
-                  <div className={`${styles.player} ${bumpClass}`}>
-                    <div className={styles.playerMark}>
-                      ✕
-                      <DirectionHints hints={hints} />
-                    </div>
+                  <div className={styles.player}>
+                    <div className={styles.playerMark}>✕</div>
                   </div>
                 )}
               </div>

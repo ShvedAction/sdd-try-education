@@ -1,6 +1,6 @@
 import type { GameMachineContext } from '../../machines/gameMachine';
 import type { GameStatus } from '../../types';
-import { createLevelContext } from './createLevelContext';
+import { generateLevel } from '../level/generateLevel';
 import { levelStartMessage } from './messages';
 
 export const DEFAULT_SESSION_SEED = 42;
@@ -10,11 +10,23 @@ export function createInitialContext(
   status: GameStatus = 'playing',
   message?: string,
 ): GameMachineContext {
-  return createLevelContext(
-    1,
-    sessionSeed,
-    0,
+  const { grid, start, finish, cellLabels } = generateLevel(1, sessionSeed, 0);
+
+  return {
     status,
-    message ?? (status === 'idle' ? 'Нажми «Старт» и печатай буквы направлений' : levelStartMessage(1)),
-  );
+    level: 1,
+    sessionSeed,
+    retrySalt: 0,
+    lives: 3,
+    position: { ...start },
+    finishPosition: { ...finish },
+    cellLabels,
+    grid,
+    message:
+      message ??
+      (status === 'idle'
+        ? 'Нажми «Старт» или букву на соседней клетке'
+        : levelStartMessage(1)),
+    lastPressedChar: null,
+  };
 }

@@ -11,9 +11,9 @@ export function CurriculumBadge({ letters, level }: CurriculumBadgeProps) {
       <span className={styles.label}>
         {level !== undefined ? `Буквы (ур. ${level})` : 'Буквы'}
       </span>
-      {letters.map((letter) => (
-        <span key={letter} className={styles.chip}>
-          {letter}
+      {letters.map((letter, index) => (
+        <span key={`${letter}-${index}`} className={styles.chip}>
+          {letter === ' ' ? 'пробел' : letter}
         </span>
       ))}
     </div>

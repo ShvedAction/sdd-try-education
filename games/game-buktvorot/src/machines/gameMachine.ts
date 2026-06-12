@@ -3,8 +3,7 @@ import { applyKeyPressOutcome } from '../lib/game/applyKeyPressOutcome';
 import { createInitialContext, DEFAULT_SESSION_SEED } from '../lib/game/createInitialContext';
 import { createLevelContext } from '../lib/game/createLevelContext';
 import { levelStartMessage } from '../lib/game/messages';
-import { isQueueHeadChar } from '../lib/styles/directionTokens';
-import type { Direction, DirectionQueues, GameStatus, Position, RefillCursors } from '../types';
+import type { GameStatus, Position } from '../types';
 import type { MazeGrid } from '../lib/maze/types';
 
 export interface GameMachineContext {
@@ -15,10 +14,8 @@ export interface GameMachineContext {
   lives: number;
   position: Position;
   finishPosition: Position;
-  queues: DirectionQueues;
-  refillCursors: RefillCursors;
+  cellLabels: ReadonlyMap<string, string>;
   grid: MazeGrid;
-  bumpDirection: Direction | null;
   message: string;
   lastPressedChar: string | null;
 }
@@ -46,9 +43,6 @@ function playingContextFromIdle(context: GameMachineContext) {
 function resolveIdleKeyPress(context: GameMachineContext, char: string) {
   const playing = playingContextFromIdle(context);
   const base = { ...playing, lastPressedChar: char };
-  if (!isQueueHeadChar(playing.queues, char)) {
-    return { patch: base, state: 'playing' as const };
-  }
   const outcome = applyKeyPressOutcome(playing, char);
   return { patch: { ...base, ...outcome.patch }, state: outcome.state };
 }
@@ -86,7 +80,6 @@ export const gameMachine = setup({
       event.type === 'KEY_PRESSED' &&
       resolvePlayingKeyPress(context, event.char).state === 'playing',
     hasLivesAfterWrong: ({ context }) => context.lives > 0,
-    hasBump: ({ context }) => context.bumpDirection !== null,
   },
 }).createMachine({
   id: 'game',
@@ -95,7 +88,7 @@ export const gameMachine = setup({
     createInitialContext(
       input.sessionSeed ?? DEFAULT_SESSION_SEED,
       'idle',
-      'Нажми «Старт» или подсвеченную букву на клавиатуре',
+      'Нажми «Старт» или букву на соседней клетке',
     ),
   states: {
     idle: {
@@ -167,12 +160,6 @@ export const gameMachine = setup({
             ),
           },
         ],
-      },
-      after: {
-        300: {
-          guard: 'hasBump',
-          actions: assign({ bumpDirection: null }),
-        },
       },
     },
     inputBlocked: {

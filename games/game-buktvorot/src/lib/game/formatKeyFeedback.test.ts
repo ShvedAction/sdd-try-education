@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { formatKeyFeedback } from './formatKeyFeedback';
 
 describe('formatKeyFeedback', () => {
-  it('formats move with direction', () => {
-    expect(formatKeyFeedback('А', 'move', 'right')).toBe('«А» → вправо');
+  it('formats move', () => {
+    expect(formatKeyFeedback('А', 'move')).toBe('«А» — шаг');
   });
 
-  it('formats bump', () => {
-    expect(formatKeyFeedback('Ф', 'bump', 'up')).toBe('«Ф» — стена вверх');
+  it('formats space move', () => {
+    expect(formatKeyFeedback(' ', 'move')).toBe('Пробел — шаг');
   });
 
   it('formats wrong', () => {
-    expect(formatKeyFeedback('Я', 'wrong')).toBe('«Я» — попробуй букву с карты');
+    expect(formatKeyFeedback('Я', 'wrong')).toBe('«Я» — попробуй букву на соседней клетке');
   });
 });

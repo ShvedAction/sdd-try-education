@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { CORE_LOOP_MAZE, CORE_LOOP_START } from '../../lib/maze/fixtures/coreLoopMaze';
-import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
-import { generateMaze } from '../../lib/maze/generateMaze';
+import { CORE_LOOP_LABELS } from '../../lib/maze/fixtures/coreLoopLabels';
+import { generateLevel } from '../../lib/level/generateLevel';
+import { cellHighlightProps } from '../../storybook/cellLettersStoryHelpers';
 import { MazeView } from './MazeView';
 
-const generated = generateMaze(12345, { minPathLength: 10 });
+const generatedLevel1 = generateLevel(1, 42);
+const generatedLevel5 = generateLevel(5, 99);
 
 const meta: Meta<typeof MazeView> = {
   title: 'Components/MazeView',
@@ -15,36 +17,59 @@ const meta: Meta<typeof MazeView> = {
 export default meta;
 type Story = StoryObj<typeof MazeView>;
 
-const baseArgs = {
-  grid: CORE_LOOP_MAZE,
-  position: CORE_LOOP_START,
-  hints: INITIAL_QUEUES,
-};
+const fixtureHighlights = cellHighlightProps(
+  CORE_LOOP_MAZE,
+  CORE_LOOP_START,
+  CORE_LOOP_LABELS,
+);
 
-export const Playing: Story = { args: baseArgs };
+export const Playing: Story = {
+  args: {
+    grid: CORE_LOOP_MAZE,
+    position: CORE_LOOP_START,
+    ...fixtureHighlights,
+  },
+};
 
 export const GeneratedMaze: Story = {
   args: {
-    grid: generated.grid,
-    position: generated.start,
-    finishPosition: generated.finish,
-    hints: INITIAL_QUEUES,
+    grid: generatedLevel1.grid,
+    position: generatedLevel1.start,
+    finishPosition: generatedLevel1.finish,
+    ...cellHighlightProps(generatedLevel1.grid, generatedLevel1.start, generatedLevel1.cellLabels),
+  },
+};
+
+export const CellLettersLevel1: Story = {
+  args: {
+    grid: generatedLevel1.grid,
+    position: generatedLevel1.start,
+    finishPosition: generatedLevel1.finish,
+    ...cellHighlightProps(generatedLevel1.grid, generatedLevel1.start, generatedLevel1.cellLabels),
+  },
+};
+
+export const CellLettersLevel5: Story = {
+  args: {
+    grid: generatedLevel5.grid,
+    position: generatedLevel5.start,
+    finishPosition: generatedLevel5.finish,
+    ...cellHighlightProps(generatedLevel5.grid, generatedLevel5.start, generatedLevel5.cellLabels),
+  },
+};
+
+export const CellLettersWithSpace: Story = {
+  args: {
+    grid: CORE_LOOP_MAZE,
+    position: { x: 2, y: 1 },
+    ...cellHighlightProps(CORE_LOOP_MAZE, { x: 2, y: 1 }, CORE_LOOP_LABELS),
   },
 };
 
 export const AtFinish: Story = {
   args: {
-    ...baseArgs,
+    grid: CORE_LOOP_MAZE,
     position: { x: 5, y: 5 },
+    ...cellHighlightProps(CORE_LOOP_MAZE, { x: 5, y: 5 }, CORE_LOOP_LABELS),
   },
 };
-
-/** Подсказки у стены сверху — не перекрываются клеткой */
-export const HintsVisible: Story = {
-  args: { ...baseArgs, position: { x: 1, y: 2 } },
-};
-
-export const BumpUp: Story = { args: { ...baseArgs, bumpDirection: 'up' as const } };
-export const BumpRight: Story = { args: { ...baseArgs, bumpDirection: 'right' as const } };
-export const BumpDown: Story = { args: { ...baseArgs, bumpDirection: 'down' as const } };
-export const BumpLeft: Story = { args: { ...baseArgs, bumpDirection: 'left' as const } };

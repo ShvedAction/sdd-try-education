@@ -4,13 +4,13 @@
 
 ```
 ┌─────────────────────────────────────┐
-│  React UI (MazeView, ControlMap…)   │  ← stories, thin components
+│  React UI (MazeView, KeyboardMap…)  │  ← stories, thin components
 ├─────────────────────────────────────┤
 │  GameProvider (useMachine once)     │  ← context, no logic
 ├─────────────────────────────────────┤
 │  gameMachine (XState v5)            │  ← transitions, guards
 ├─────────────────────────────────────┤
-│  Pure: maze, queues, collision      │  ← unit tested
+│  Pure: maze, cells, curriculum      │  ← unit tested
 └─────────────────────────────────────┘
 ```
 
@@ -18,62 +18,77 @@
 
 | Path | Responsibility |
 |------|----------------|
-| `src/machines/gameMachine.ts` | States: playing, inputBlocked, won, lost |
-| `src/lib/maze/fixtures/coreLoopMaze.ts` | Fixed 7×7 maze (spec 001) |
-| `src/lib/maze/fixtures/coreLoopQueues.ts` | Initial queues, refill sequences |
-| `src/lib/maze/generateMaze.ts` | Backtracker + min path validation (US-006) |
+| `src/machines/gameMachine.ts` | States: idle, playing, inputBlocked, won, lost |
+| `src/lib/maze/fixtures/coreLoopMaze.ts` | Fixed 7×7 maze (machine tests) |
+| `src/lib/maze/fixtures/coreLoopLabels.ts` | INV-013 labels for fixture maze |
+| `src/lib/maze/generateMaze.ts` | Backtracker + min path validation |
 | `src/lib/maze/hasPath.ts` | BFS path + shortestPathLength |
 | `src/lib/maze/deriveLevelSeed.ts` | Seed per level |
 | `src/lib/maze/getMinPathLength.ts` | `12 + level * 2` |
-| `src/components/MazeGeneratorPlayground/` | Storybook sandbox for generator params |
-| `src/lib/keyboard/ycukenLayout.ts` | ЙЦУКЕН key positions for KeyboardMap |
-| `src/lib/styles/directionTokens.ts` | Direction colors + head char helpers |
-| `src/components/KeyboardMap/` | Physical keyboard highlight (change 002) |
-| `src/components/LevelStartOverlay/` | Idle start prompt |
-| `src/components/BootcampOverlay/` | Level 1 tutorial steps |
+| `src/lib/level/generateLevel.ts` | maze + label; retry label → retry maze |
+| `src/lib/cells/labelMazeCells.ts` | Буква на каждой floor-клетке; INV-013 |
+| `src/lib/cells/assertLabelingInvariant.ts` | Соседи каждой клетки — разные буквы |
+| `src/lib/cells/getNeighborLetters.ts` | Буквы соседей для UI |
+| `src/lib/cells/cellKey.ts` | `toCellKey` / `fromCellKey` |
+| `src/lib/cells/getFloorCells.ts` | Все floor-клетки сетки |
+| `src/lib/cells/getFloorNeighbors.ts` | Ортогональные соседи floor |
+| `src/lib/cells/hashLevelSeed.ts` | Детерминированный seed domain/try |
+| `src/lib/game/resolveCellKeyPress.ts` | char → единственный сосед / wrong |
 | `src/lib/game/applyKeyPressOutcome.ts` | Shared KEY_PRESSED outcome for machine |
-| `src/lib/curriculum/` | CURRICULUM_ORDER, getUnlockedLetters, buildInitialQueues (spec 009) |
-| `src/components/CurriculumBadge/` | Unlocked letters in header |
-| `src/lib/maze/collision.ts` | canMove, nextPosition |
-| `src/lib/game/resolveKeyPress.ts` | Key → move/bump/wrong/ignore |
-| `src/lib/game/createInitialContext.ts` | START/RETRY reset |
-| `src/lib/queues/shiftQueue.ts` | Low-level queue slice |
-| `src/lib/queues/crossQueueRule.ts` | Cross-queue letter invariant |
-| `src/lib/queues/shiftQueueWithRefill.ts` | Shift + refill with rule |
-| `src/lib/queues/pickNextLetter.ts` | Next letter from pool/sequence |
-| `src/lib/keyboard/mapKeyToChar.ts` | ЙЦУКЕН key → char |
-| `src/components/MazeView/` | Grid, player, hints, finish |
-| `src/lib/game/isAtFinish.ts` | Win condition check |
+| `src/lib/game/createInitialContext.ts` | idle START / RETRY reset |
 | `src/lib/game/createLevelContext.ts` | Level reset for NEXT_LEVEL |
+| `src/lib/game/formatKeyFeedback.ts` | «шаг» / wrong messages |
+| `src/lib/curriculum/` | CURRICULUM_ORDER (34), getUnlockedLetters |
+| `src/lib/keyboard/ycukenLayout.ts` | ЙЦУКЕН key positions; Space → `' '` |
+| `src/lib/keyboard/mapKeyToChar.ts` | Key → char |
+| `src/components/MazeView/` | Grid, player, cell letters, finish |
+| `src/components/SpaceGlyph/` | Mini-spacebar glyph for пробел |
+| `src/components/KeyboardMap/` | Подсветка соседних букв + spacebar |
+| `src/components/LevelStartOverlay/` | Idle start prompt |
+| `src/components/BootcampOverlay/` | Level 1 tutorial (вкл. пробел) |
+| `src/components/CurriculumBadge/` | Unlocked letters in header |
 | `src/components/LevelCompletePanel/` | Win screen UI |
-| `src/components/ControlMap/` | Four direction queues UI (CSS Modules) |
-| `src/components/DirectionHints/` | Overlay hints above player |
-| `src/context/GameContext.tsx` | Provider + `useGame()` |
+| `src/components/LabelingPlayground/` | Dev: generate + INV-013 status |
+| `src/components/MazeGeneratorPlayground/` | Storybook sandbox for generator |
+| `src/context/GameContext.tsx` | Provider + `useGame()`; neighbor highlights |
 | `src/Game.tsx` | Root export for orchestrator |
+
+**Legacy (не в runtime path, spec 001):** `src/lib/queues/*`, `buildInitialQueues`, `resolveKeyPress`, `ControlMap`, `DirectionHints`, `CurriculumQueuesPanel`.
 
 ## Events (machine input)
 
 ```typescript
 type GameEvent =
+  | { type: 'START' }
   | { type: 'KEY_PRESSED'; char: string }
   | { type: 'RETRY' }
   | { type: 'NEXT_LEVEL' };
 ```
 
-## Data flow (spec 001)
+## Data flow (spec 013)
 
-1. `mapKeyToChar` → `KEY_PRESSED` (playing only, no key repeat)
-2. `resolveKeyPress` → match head, `canMove`
-3. Move → `shiftQueueWithRefill` (cross-queue rule) + position update
-4. Bump → `bumpDirection` 300ms, no life/position change
+1. `generateLevel(level, sessionSeed, retrySalt)` → maze + `cellLabels` (immutable на уровень)
+2. `mapKeyToChar` → `KEY_PRESSED` (playing / idle; no key repeat)
+3. `resolveCellKeyPress` → единственный сосед с буквой → move; иначе wrong
+4. Move → position update; на finish → `won`
 5. Wrong → `lives--`, `inputBlocked` 1s → playing or `lost`
-6. On finish cell → `won` → `LevelCompletePanel` → `NEXT_LEVEL` (spec 002)
+6. `won` → `LevelCompletePanel` → `NEXT_LEVEL`
+
+## Level generation (ADR-0008)
+
+```
+levelSeed = deriveLevelSeed(sessionSeed, level) + retrySalt
+mazeSeed  = hashLevelSeed(levelSeed, 'maze', tryM)
+labelSeed = hashLevelSeed(levelSeed, 'label', tryL)
+```
+
+`labelMazeCells` — greedy shuffle с блокировкой «соседей соседа»; до 64 попыток на seed. При провале — retry в `generateLevel`.
 
 ## Procedural maze
 
-- Algorithm: `[ASSUMED]` recursive backtracker or similar on odd grid
+- Algorithm: recursive backtracker on odd grid
 - Post-check: BFS start→finish must exist
-- Size MVP: `[ASSUMED]` 11×11 или 15×15
+- Size MVP: 15×15 (level-scaled)
 
 ## Export
 
@@ -81,29 +96,6 @@ type GameEvent =
 export { Game } from './Game';
 export type { GameProps, GameProgress } from './types';
 ```
-
-## Planned: cell letters (change 004, ADR-0008)
-
-> Не реализовано. Код после approved spec 013.
-
-**Два генератора из `levelSeed`:**
-
-```
-hash(levelSeed, "maze", tryM)  → generateMaze
-hash(levelSeed, "label", tryL) → labelMazeCells(maze, unlocked)
-```
-
-| Path (planned) | Responsibility |
-|----------------|----------------|
-| `src/lib/cells/labelMazeCells.ts` | Буква на **каждой** floor-клетке; INV-013 |
-| `src/lib/cells/assertLabelingInvariant.ts` | Соседи каждой вершины — разные буквы |
-| `src/lib/level/generateLevel.ts` | maze + label; retry label → retry maze |
-| `src/lib/game/resolveCellKeyPress.ts` | char → единственный сосед / wrong |
-| `gameMachine` context | `cellLabels: ReadonlyMap` (immutable на уровень) |
-| `MazeView` / `SpaceGlyph` | Буквы на floor-клетках; пробел = mini-spacebar |
-| `KeyboardMap` | Подсветка соседей; spacebar при соседе с пробелом |
-
-**Deprecated после 013:** `src/lib/queues/*`, `buildInitialQueues`, `ControlMap`, `DirectionHints`, `CurriculumQueuesPanel`.
 
 ## Related ADRs
 
@@ -113,4 +105,4 @@ hash(levelSeed, "label", tryL) → labelMazeCells(maze, unlocked)
 - [0004-testing-strategy.md](../adr/0004-testing-strategy.md)
 - [0005-styling-approach.md](../adr/0005-styling-approach.md)
 - [0007-typing-curriculum.md](../adr/0007-typing-curriculum.md)
-- [0008-cell-letter-movement.md](../adr/0008-cell-letter-movement.md) — accepted
+- [0008-cell-letter-movement.md](../adr/0008-cell-letter-movement.md) — accepted, implemented

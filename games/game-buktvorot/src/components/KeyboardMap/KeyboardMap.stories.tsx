@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { buildInitialQueues } from '../../lib/curriculum/buildInitialQueues';
+import { SPACE_CHAR } from '../../lib/curriculum/curriculumOrder';
 import { getUnlockedLetters } from '../../lib/curriculum/getUnlockedLetters';
-import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
 import { KeyboardMap } from './KeyboardMap';
 
 const meta: Meta<typeof KeyboardMap> = {
@@ -13,34 +12,33 @@ const meta: Meta<typeof KeyboardMap> = {
 export default meta;
 type Story = StoryObj<typeof KeyboardMap>;
 
-export const Default: Story = {
-  args: { hints: INITIAL_QUEUES },
+export const NeighborLetters: Story = {
+  args: {
+    highlightChars: ['О', 'А'],
+    unlockedLetters: getUnlockedLetters(1),
+  },
 };
 
-export const HeadsHighlighted: Story = {
-  args: { hints: INITIAL_QUEUES },
+export const NeighborWithSpace: Story = {
+  args: {
+    highlightChars: [SPACE_CHAR],
+    highlightSpace: true,
+    unlockedLetters: getUnlockedLetters(1),
+  },
 };
 
 export const WrongKeyFlash: Story = {
   args: {
-    hints: INITIAL_QUEUES,
+    highlightChars: ['О', 'Л'],
     wrongKeyChar: 'Я',
-    inputBlocked: true,
+    unlockedLetters: getUnlockedLetters(1),
   },
 };
 
 export const InputBlocked: Story = {
   args: {
-    hints: INITIAL_QUEUES,
+    highlightChars: ['А', 'В'],
     inputBlocked: true,
-  },
-};
-
-const curriculumQueuesL1 = buildInitialQueues(1, 42);
-
-export const CurriculumLevel1: Story = {
-  args: {
-    hints: curriculumQueuesL1,
     unlockedLetters: getUnlockedLetters(1),
   },
 };
