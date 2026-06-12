@@ -1,5 +1,6 @@
 import type { GameContextValue } from '../../types';
 import { BootcampOverlay } from '../BootcampOverlay/BootcampOverlay';
+import { CurriculumBadge } from '../CurriculumBadge/CurriculumBadge';
 import { ControlMap } from '../ControlMap/ControlMap';
 import { KeyboardMap } from '../KeyboardMap/KeyboardMap';
 import { LevelCompletePanel } from '../LevelCompletePanel/LevelCompletePanel';
@@ -28,6 +29,7 @@ export function GameScreenView({
   bumpDirection,
   message,
   lastPressedChar,
+  unlockedLetters,
   onStart,
   onRetry,
   onNextLevel,
@@ -43,6 +45,9 @@ export function GameScreenView({
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Букворот</h1>
           <p className="text-sm text-slate-500">Уровень {level}</p>
+          {status !== 'idle' && (
+            <CurriculumBadge letters={unlockedLetters} level={level} />
+          )}
         </div>
         <div className={styles.headerActions}>
           {status === 'idle' && onStart && (
@@ -94,6 +99,7 @@ export function GameScreenView({
                 hints={hints}
                 inputBlocked={status === 'inputBlocked'}
                 wrongKeyChar={wrongKeyChar}
+                unlockedLetters={unlockedLetters}
               />
             </div>
           </aside>

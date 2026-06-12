@@ -1,11 +1,11 @@
 import type { GameMachineContext } from '../../machines/gameMachine';
+import { getRefillPool } from '../curriculum/getUnlockedLetters';
 import { isAtFinish } from './isAtFinish';
 import { formatKeyFeedback } from './formatKeyFeedback';
 import { resolveKeyPress } from './resolveKeyPress';
 import { WIN_MESSAGE } from './messages';
 import { nextPosition } from '../maze/collision';
-import { LETTER_POOL, REFILL_SEQUENCES } from '../maze/fixtures/coreLoopQueues';
-import { applyShiftWithRefill } from '../queues/shiftQueueWithRefill';
+import { applyCurriculumShiftWithRefill } from '../queues/shiftQueueWithRefill';
 
 export type KeyPressOutcomeState = 'playing' | 'inputBlocked' | 'won';
 
@@ -14,15 +14,25 @@ export interface KeyPressOutcome {
   state: KeyPressOutcomeState;
 }
 
+function allowedLettersFor(context: GameMachineContext): ReadonlySet<string> {
+  return new Set(getRefillPool(context.level));
+}
+
 function applySuccessfulMove(context: GameMachineContext, char: string) {
-  const result = resolveKeyPress(char, context.queues, context.position, context.grid);
+  const allowed = allowedLettersFor(context);
+  const result = resolveKeyPress(
+    char,
+    context.queues,
+    context.position,
+    context.grid,
+    allowed,
+  );
   if (result.type !== 'move' || !result.direction) return {};
-  const { queues, refillCursors } = applyShiftWithRefill(
+  const { queues, refillCursors } = applyCurriculumShiftWithRefill(
     context.queues,
     context.refillCursors,
     result.direction,
-    REFILL_SEQUENCES,
-    LETTER_POOL,
+    context.level,
   );
   return {
     position: nextPosition(context.position, result.direction),
@@ -37,7 +47,14 @@ export function applyKeyPressOutcome(
   context: GameMachineContext,
   char: string,
 ): KeyPressOutcome {
-  const result = resolveKeyPress(char, context.queues, context.position, context.grid);
+  const allowed = allowedLettersFor(context);
+  const result = resolveKeyPress(
+    char,
+    context.queues,
+    context.position,
+    context.grid,
+    allowed,
+  );
 
   if (result.type === 'move' && result.direction) {
     const newPos = nextPosition(context.position, result.direction);

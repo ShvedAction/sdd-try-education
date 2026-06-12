@@ -1,4 +1,7 @@
+import { getNewLettersForLevel } from '../curriculum/queueLetterCoverage';
+import { getUnlockedLetters } from '../curriculum/getUnlockedLetters';
 import type { Direction, DirectionQueues, RefillCursors } from '../../types';
+import { pickCurriculumLetter } from './pickCurriculumLetter';
 import { pickNextLetter } from './pickNextLetter';
 import { shiftQueue } from './shiftQueue';
 
@@ -46,5 +49,24 @@ export function applyShiftWithRefill(
   return {
     queues: nextQueues,
     refillCursors: { ...cursors, [direction]: newCursor },
+  };
+}
+
+/** Curriculum refill: least-used + boost for new level letters. */
+export function applyCurriculumShiftWithRefill(
+  queues: DirectionQueues,
+  cursors: RefillCursors,
+  direction: Direction,
+  level: number,
+): { queues: DirectionQueues; refillCursors: RefillCursors } {
+  const shifted = shiftQueue(queues[direction]);
+  const intermediate: DirectionQueues = { ...queues, [direction]: shifted };
+  const pool = getUnlockedLetters(level);
+  const boostLetters = getNewLettersForLevel(level, pool);
+  const letter = pickCurriculumLetter(intermediate, direction, pool, { boostLetters });
+
+  return {
+    queues: { ...queues, [direction]: [...shifted, letter] },
+    refillCursors: { ...cursors, [direction]: cursors[direction] },
   };
 }

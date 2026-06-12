@@ -12,6 +12,7 @@ export interface KeyboardMapProps {
   inputBlocked?: boolean;
   wrongKeyChar?: string | null;
   highlightChars?: string[];
+  unlockedLetters?: string[];
 }
 
 function keysByRow() {
@@ -29,7 +30,9 @@ export function KeyboardMap({
   inputBlocked = false,
   wrongKeyChar = null,
   highlightChars,
+  unlockedLetters,
 }: KeyboardMapProps) {
+  const unlockedSet = unlockedLetters ? new Set(unlockedLetters) : null;
   const activeHighlights = highlightChars ?? [
     hints.up[0],
     hints.down[0],
@@ -63,6 +66,8 @@ export function KeyboardMap({
             } else if (isHead && direction) {
               className = styles.keyHead;
               style = { backgroundColor: DIRECTION_COLORS[direction] };
+            } else if (unlockedSet?.has(key.label)) {
+              className = styles.keyUnlocked;
             }
 
             return (

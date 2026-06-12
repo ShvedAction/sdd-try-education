@@ -16,8 +16,13 @@ export function resolveKeyPress(
   queues: DirectionQueues,
   position: Position,
   grid: MazeGrid,
+  allowedLetters?: ReadonlySet<string>,
 ): ResolveKeyPressResult {
   if (!char) return { type: 'ignore' };
+
+  if (allowedLetters && !allowedLetters.has(char)) {
+    return { type: 'wrong' };
+  }
 
   let matchedDirection: Direction | undefined;
   for (const direction of DIRECTIONS) {

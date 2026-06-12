@@ -53,5 +53,6 @@ export interface GameContextValue {
   bumpDirection: Direction | null;
   message: string;
   lastPressedChar: string | null;
+  unlockedLetters: string[];
   showBootcamp?: boolean;
 }

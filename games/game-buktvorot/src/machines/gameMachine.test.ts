@@ -15,7 +15,7 @@ const SESSION_SEED = 42;
 
 function withFixtureMaze(overrides: Record<string, unknown> = {}) {
   return {
-    ...createLevelContext(1, SESSION_SEED, 0, 'playing'),
+    ...createLevelContext(4, SESSION_SEED, 0, 'playing'),
     grid: CORE_LOOP_MAZE,
     finishPosition: CORE_LOOP_FINISH,
     position: { ...CORE_LOOP_START },
@@ -51,6 +51,18 @@ describe('gameMachine', () => {
     expect(hasPath(snap.context.grid, snap.context.position, snap.context.finishPosition)).toBe(
       true,
     );
+  });
+
+  it('level 1 START uses only curriculum letters ОАЛВ in queues', () => {
+    const actor = startActor();
+    actor.send({ type: 'START' });
+    const allowed = new Set(['О', 'А', 'Л', 'В']);
+    const { queues } = actor.getSnapshot().context;
+    for (const dir of ['up', 'down', 'left', 'right'] as const) {
+      for (const letter of queues[dir]) {
+        expect(allowed.has(letter)).toBe(true);
+      }
+    }
   });
 
   it('moves on correct key', () => {
@@ -121,6 +133,7 @@ describe('gameMachine', () => {
       snapshot: gameMachine.resolveState({
         value: 'won',
         context: withFixtureMaze({
+          level: 1,
           status: 'won',
           message: WIN_MESSAGE,
           position: CORE_LOOP_FINISH,
@@ -139,12 +152,13 @@ describe('gameMachine', () => {
 
   it('starts on idle head char and moves', () => {
     const actor = startActor();
-    actor.send({ type: 'KEY_PRESSED', char: 'А' });
+    const rightHead = actor.getSnapshot().context.queues.right[0];
+    actor.send({ type: 'KEY_PRESSED', char: rightHead });
 
     const snap = actor.getSnapshot();
     expect(snap.matches('playing')).toBe(true);
-    expect(snap.context.position.x).toBeGreaterThan(1);
-    expect(snap.context.lastPressedChar).toBe('А');
+    expect(snap.context.lastPressedChar).toBe(rightHead);
+    expect(snap.context.position).not.toEqual({ x: 1, y: 1 });
   });
 
   it('starts on idle non-head char without losing life', () => {

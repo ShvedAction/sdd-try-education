@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { buildInitialQueues } from '../../lib/curriculum/buildInitialQueues';
+import { getUnlockedLetters } from '../../lib/curriculum/getUnlockedLetters';
 import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
 import { KeyboardMap } from './KeyboardMap';
 
@@ -31,5 +33,14 @@ export const InputBlocked: Story = {
   args: {
     hints: INITIAL_QUEUES,
     inputBlocked: true,
+  },
+};
+
+const curriculumQueuesL1 = buildInitialQueues(1, 42);
+
+export const CurriculumLevel1: Story = {
+  args: {
+    hints: curriculumQueuesL1,
+    unlockedLetters: getUnlockedLetters(1),
   },
 };

@@ -33,6 +33,13 @@
   opacity: 0.45;
 }
 
+.keyUnlocked {
+  composes: key;
+  background: #f8fafc;
+  color: #334155;
+  opacity: 0.85;
+}
+
 .keyHead {
   composes: key;
   color: #ffffff;

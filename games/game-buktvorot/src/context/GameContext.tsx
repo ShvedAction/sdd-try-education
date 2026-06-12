@@ -1,5 +1,6 @@
 import { useMachine } from '@xstate/react';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { getUnlockedLetters } from '../lib/curriculum/getUnlockedLetters';
 import { DEFAULT_SESSION_SEED } from '../lib/game/createInitialContext';
 import { gameMachine } from '../machines/gameMachine';
 import { mapKeyToChar } from '../lib/keyboard/mapKeyToChar';
@@ -86,6 +87,7 @@ export function GameProvider({
     bumpDirection: state.context.bumpDirection,
     message: state.context.message,
     lastPressedChar: state.context.lastPressedChar,
+    unlockedLetters: getUnlockedLetters(state.context.level),
     showBootcamp,
     dismissBootcamp: () => setBootcampDismissed(true),
     sendStart: () => send({ type: 'START' }),

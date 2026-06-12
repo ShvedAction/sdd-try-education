@@ -32,6 +32,8 @@
 | `src/components/LevelStartOverlay/` | Idle start prompt |
 | `src/components/BootcampOverlay/` | Level 1 tutorial steps |
 | `src/lib/game/applyKeyPressOutcome.ts` | Shared KEY_PRESSED outcome for machine |
+| `src/lib/curriculum/` | CURRICULUM_ORDER, getUnlockedLetters, buildInitialQueues (spec 009) |
+| `src/components/CurriculumBadge/` | Unlocked letters in header |
 | `src/lib/maze/collision.ts` | canMove, nextPosition |
 | `src/lib/game/resolveKeyPress.ts` | Key → move/bump/wrong/ignore |
 | `src/lib/game/createInitialContext.ts` | START/RETRY reset |
@@ -87,3 +89,4 @@ export type { GameProps, GameProgress } from './types';
 - [0003-procedural-maze-mvp.md](../adr/0003-procedural-maze-mvp.md)
 - [0004-testing-strategy.md](../adr/0004-testing-strategy.md)
 - [0005-styling-approach.md](../adr/0005-styling-approach.md)
+- [0007-typing-curriculum.md](../adr/0007-typing-curriculum.md)

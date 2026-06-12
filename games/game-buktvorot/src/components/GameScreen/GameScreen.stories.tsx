@@ -6,6 +6,8 @@ import {
 } from '../../lib/maze/fixtures/coreLoopMaze';
 import { INITIAL_QUEUES } from '../../lib/maze/fixtures/coreLoopQueues';
 import { WIN_MESSAGE, levelStartMessage } from '../../lib/game/messages';
+import { buildInitialQueues } from '../../lib/curriculum/buildInitialQueues';
+import { getUnlockedLetters } from '../../lib/curriculum/getUnlockedLetters';
 import { deriveLevelSeed } from '../../lib/maze/deriveLevelSeed';
 import { generateMaze } from '../../lib/maze/generateMaze';
 import { getMinPathLength } from '../../lib/maze/getMinPathLength';
@@ -49,6 +51,7 @@ export const Idle: Story = {
       bumpDirection={null}
       message="Нажми «Старт» или подсвеченную букву на клавиатуре"
       lastPressedChar={null}
+      unlockedLetters={getUnlockedLetters(1)}
       onStart={() => {}}
     />
   ),
@@ -56,7 +59,11 @@ export const Idle: Story = {
 
 const storyDefaults = {
   lastPressedChar: null as string | null,
+  unlockedLetters: getUnlockedLetters(1),
 };
+
+const curriculumLevel1Queues = buildInitialQueues(1, 42);
+const curriculumLevel5Queues = buildInitialQueues(5, 100);
 
 export const Playing: Story = {
   render: () => (
@@ -108,6 +115,44 @@ export const LevelStartOverlay: Story = {
       bumpDirection={null}
       message="Нажми «Старт» или подсвеченную букву на клавиатуре"
       onStart={() => {}}
+    />
+  ),
+};
+
+export const CurriculumLevel1: Story = {
+  render: () => (
+    <GameScreenView
+      {...storyDefaults}
+      status="playing"
+      level={1}
+      lives={3}
+      position={proceduralLevel1.start}
+      grid={proceduralLevel1.grid}
+      finishPosition={proceduralLevel1.finish}
+      queues={curriculumLevel1Queues}
+      hints={curriculumLevel1Queues}
+      bumpDirection={null}
+      message="Уровень 1 — буквы О А Л В"
+      unlockedLetters={getUnlockedLetters(1)}
+    />
+  ),
+};
+
+export const CurriculumLevel5: Story = {
+  render: () => (
+    <GameScreenView
+      {...storyDefaults}
+      status="playing"
+      level={5}
+      lives={3}
+      position={proceduralLevel1.start}
+      grid={proceduralLevel1.grid}
+      finishPosition={proceduralLevel1.finish}
+      queues={curriculumLevel5Queues}
+      hints={curriculumLevel5Queues}
+      bumpDirection={null}
+      message="Уровень 5 — 12 букв curriculum"
+      unlockedLetters={getUnlockedLetters(5)}
     />
   ),
 };
@@ -240,6 +285,7 @@ export const WonThenNext: Story = {
   render: () => (
     <GameScreenView
       {...storyDefaults}
+      unlockedLetters={getUnlockedLetters(2)}
       status="playing"
       level={2}
       lives={3}

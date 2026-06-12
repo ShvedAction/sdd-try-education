@@ -24,4 +24,10 @@ describe('resolveKeyPress', () => {
       type: 'ignore',
     });
   });
+
+  it('returns wrong for letter outside allowed curriculum pool', () => {
+    const allowed = new Set(['О', 'А', 'Л', 'В']);
+    const result = resolveKeyPress('Я', INITIAL_QUEUES, CORE_LOOP_START, CORE_LOOP_MAZE, allowed);
+    expect(result).toEqual({ type: 'wrong' });
+  });
 });
