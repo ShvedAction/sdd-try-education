@@ -1,9 +1,9 @@
 # Spec: Core loop — очереди, движение, жизни, стена
 
 **ID:** 001-core-loop  
-**PRD ref:** Epic 1 — US-001, US-002, US-003, US-005; FR-001…FR-004  
+**PRD ref:** Epic 1 — US-001, US-002, US-003, US-005; FR-001…FR-004 (v1)  
 **Дата:** 2026-06-09  
-**Статус:** approved
+**Статус:** approved (legacy v1) — **superseded by `specs/013-cell-letters`** после implement change 004 ([ADR-0008](../../docs/adr/0008-cell-letter-movement.md))
 
 ## Overview
 

@@ -82,6 +82,29 @@ export { Game } from './Game';
 export type { GameProps, GameProgress } from './types';
 ```
 
+## Planned: cell letters (change 004, ADR-0008)
+
+> Не реализовано. Код после approved spec 013.
+
+**Два генератора из `levelSeed`:**
+
+```
+hash(levelSeed, "maze", tryM)  → generateMaze
+hash(levelSeed, "label", tryL) → labelMazeCells(maze, unlocked)
+```
+
+| Path (planned) | Responsibility |
+|----------------|----------------|
+| `src/lib/cells/labelMazeCells.ts` | Буква на **каждой** floor-клетке; INV-013 |
+| `src/lib/cells/assertLabelingInvariant.ts` | Соседи каждой вершины — разные буквы |
+| `src/lib/level/generateLevel.ts` | maze + label; retry label → retry maze |
+| `src/lib/game/resolveCellKeyPress.ts` | char → единственный сосед / wrong |
+| `gameMachine` context | `cellLabels: ReadonlyMap` (immutable на уровень) |
+| `MazeView` / `SpaceGlyph` | Буквы на floor-клетках; пробел = mini-spacebar |
+| `KeyboardMap` | Подсветка соседей; spacebar при соседе с пробелом |
+
+**Deprecated после 013:** `src/lib/queues/*`, `buildInitialQueues`, `ControlMap`, `DirectionHints`, `CurriculumQueuesPanel`.
+
 ## Related ADRs
 
 - [0001-tech-stack.md](../adr/0001-tech-stack.md)
@@ -90,3 +113,4 @@ export type { GameProps, GameProgress } from './types';
 - [0004-testing-strategy.md](../adr/0004-testing-strategy.md)
 - [0005-styling-approach.md](../adr/0005-styling-approach.md)
 - [0007-typing-curriculum.md](../adr/0007-typing-curriculum.md)
+- [0008-cell-letter-movement.md](../adr/0008-cell-letter-movement.md) — accepted

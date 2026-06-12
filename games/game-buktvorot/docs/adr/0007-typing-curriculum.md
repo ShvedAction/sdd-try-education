@@ -1,7 +1,7 @@
 # ADR-0007: Typing curriculum — прогрессия букв
 
 **Дата:** 2026-06-11  
-**Статус:** accepted  
+**Статус:** accepted (пул букв); п.4–5 очередей — **superseded by [ADR-0008](0008-cell-letter-movement.md)** после spec 013  
 **Реализовано:** spec 009-typing-curriculum  
 **Spec:** 009-typing-curriculum
 
@@ -11,8 +11,9 @@
 
 ## Решение
 
-1. **`CURRICULUM_ORDER`** — константа 33 букв (домашний ряд по пальцам → верх/низ); см. spec 009 таблицу.
-2. **`getUnlockedLetters(level)`** — префикс длины `min(4 + (level - 1) * 2, 33)`.
+1. **`CURRICULUM_ORDER`** — константа 33 букв (домашний ряд по пальцам → верх/низ); см. spec 009 таблицу.  
+   **Дополнение (ADR-0008, spec 013):** после `О А Л В` в порядке — **пробел** (` `) как 5-й символ; всего **34** символа в программе. Пробел в пуле с level 1 и на всех уровнях далее.
+2. **`getUnlockedLetters(level)`** — префикс `CURRICULUM_ORDER`; длина `min(5 + (level - 1) * 2, 34)` `[AMENDED spec 013]` (было 4…33 в spec 009).
 3. **Прогресс curriculum = `level` игры** (NEXT_LEVEL разблокирует буквы).
 4. **`buildInitialQueues(level, seed)`** — детерминированная генерация начальных очередей; INV-001; retry до 5.
 5. **Refill:** только **curriculum pool** (без `REFILL_SEQUENCES` в runtime) — иначе в ранние уровни попадают неразблокированные буквы.

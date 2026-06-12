@@ -5,7 +5,7 @@
 **Источник:** `docs/brain-dumps/003-playtest-few-levels.md` (п.4)  
 **Зависит от:** `specs/001-core-loop`, `specs/006-procedural-maze` (approved)  
 **Дата:** 2026-06-11  
-**Статус:** approved
+**Статус:** approved — **частично superseded:** пул букв (`CURRICULUM_ORDER`, `getUnlockedLetters`) живёт; требования к **очередям** уходят в spec 013 ([change 004](../../changes/004-cell-letters-pivot/), [ADR-0008](../../docs/adr/0008-cell-letter-movement.md))
 
 ## Overview
 
