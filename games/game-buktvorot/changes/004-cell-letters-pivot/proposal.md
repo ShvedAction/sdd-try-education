@@ -95,4 +95,4 @@ levelSeed
 - [x] Пробел — 5-й символ curriculum с L1, навсегда в пуле
 - [x] User approved proposal + ADR-0008 (2026-06-11)
 - [x] Глиф пробела: mini-spacebar + подсветка spacebar на KeyboardMap
-- [ ] Constitution compliance (при archive)
+- [x] Constitution compliance (при archive)

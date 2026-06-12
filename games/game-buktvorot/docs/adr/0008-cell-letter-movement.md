@@ -111,12 +111,12 @@ INV-013 сильнее классической vertex coloring всего гр�
 
 - Два генератора + joint retry; тесты на `canLabelMaze` / `labelMazeCells`
 - Большие лабиринты + camera (spec 010) — много букв на экране
-- Level 1: пул `ОАЛВ` + пробел (5 символов); визуал пробела на клетке — TBD
+- Level 1: пул `ОАЛВ` + пробел (5 символов); визуал пробела — `SpaceGlyph` (mini-spacebar)
 - Refactor machine, MazeView, stories; fixture `coreLoopQueues` → `coreLoopLabels`
 
 ## Compliance
 
 - [x] Game logic в pure functions + XState (целевое)
-- [ ] `architecture.md` — обновить при implement
-- [ ] `constitution.md` — обновить при archive change 004
+- [x] `architecture.md` — обновлено (spec 013)
+- [x] `constitution.md` — обновлено (change 004 archive)
 - [x] Новый код только после approved spec 013

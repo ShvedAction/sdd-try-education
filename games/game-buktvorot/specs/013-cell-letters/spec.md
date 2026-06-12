@@ -7,7 +7,7 @@
 **Зависит от:** `specs/006-procedural-maze`, `specs/009-typing-curriculum` (pool; очереди superseded), `specs/002-finish`  
 **Supersedes:** механика очередей в `specs/001-core-loop` (legacy v1)  
 **Дата:** 2026-06-11  
-**Статус:** approved
+**Статус:** implemented (2026-06-09)
 
 ## Overview
 

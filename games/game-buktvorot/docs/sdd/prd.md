@@ -2,7 +2,7 @@
 
 **Версия:** 2.0.0  
 **Дата:** 2026-06-11  
-**Статус:** approved (v2 pivot — change 004 approved; implement после spec 013)  
+**Статус:** approved (v2 implemented — spec 013, change 004)  
 **Changelog:** v2.1 static full-maze labels + пошаговый ход по соседней букве (уточнение 2026-06-11); v2.0 pivot change 004; v1.1.0 dump 003  
 **Целевая возрастная группа:** 7–9 лет  
 **Пакет:** `@edu/game-buktvorot`
@@ -94,10 +94,10 @@
 
 **Acceptance criteria:**
 
-- [ ] Given уровень сгенерирован, When смотрю на поле, Then буква на каждой floor-клетке; стены пустые
-- [ ] Given сосед с буквой `А`, When жму `А`, Then один шаг на него; разметка поля не меняется
-- [ ] Given INV-013, Then буквы моих соседей попарно различны
-- [ ] Given `KeyboardMap`, Then подсветка = буквы **текущих** соседей
+- [x] Given уровень сгенерирован, When смотрю на поле, Then буква на каждой floor-клетке; стены пустые
+- [x] Given сосед с буквой `А`, When жму `А`, Then один шаг на него; разметка поля не меняется
+- [x] Given INV-013, Then буквы моих соседей попарно различны
+- [x] Given `KeyboardMap`, Then подсветка = буквы **текущих** соседей
 
 **Stories:** `MazeView` — FullCellLetters, `KeyboardMap` — NeighborHighlight
 
@@ -121,7 +121,7 @@
 
 **Acceptance criteria:**
 
-- [ ] Given нажата буква ≠ любой буквы **соседних** клеток (v2) / головных очередей (v1), When обработка ввода, Then −1 жизнь, ввод заблокирован 1 с
+- [x] Given нажата буква ≠ любой буквы **соседних** клеток (v2) / головных очередей (v1), When обработка ввода, Then −1 жизнь, ввод заблокирован 1 с
 
 **Stories:** `GameScreen` — `WrongKey`, `InputBlocked`
 
@@ -131,7 +131,7 @@
 
 **Acceptance criteria:**
 
-- [ ] Given персонаж на клетке финиша, When шаг засчитан, Then экран победы, следующий процедурный уровень `[ASSUMED]` или replay
+- [x] Given персонаж на клетке финиша, When шаг засчитан, Then экран победы, следующий процедурный уровень `[ASSUMED]` или replay
 
 **Stories:** `GameScreen` — `LevelComplete`
 
@@ -141,8 +141,8 @@
 
 **Acceptance criteria:**
 
-- [ ] Given 3 жизни в начале, When неверная буква, Then −1 сердце
-- [ ] Given 0 жизней, Then ободряющий retry
+- [x] Given 3 жизни в начале, When неверная буква, Then −1 сердце
+- [x] Given 0 жизней, Then ободряющий retry
 
 **Stories:** `LivesIndicator` — 3, 2, 1, 0
 
@@ -154,8 +154,8 @@
 
 **Acceptance criteria:**
 
-- [ ] Given seed, When generate, Then есть путь от старта до финиша
-- [ ] Given сгенерированный лабиринт, When render, Then стены и коридоры визуально различимы
+- [x] Given seed, When generate, Then есть путь от старта до финиша
+- [x] Given сгенерированный лабиринт, When render, Then стены и коридоры визуально различимы
 
 ## Функциональные требования
 
@@ -168,10 +168,10 @@
 | FR-005 | Процедурный лабиринт с гарантией пути | Must | v1 + v2 |
 | FR-006 | Сохранение лучшего результата / уровня localStorage | Should | backlog |
 | FR-007 | Звук на success/bump `[TBD]` | Could | |
-| **FR-010** | Статическая разметка: буква на каждой floor-клетке, unlocked pool | **Must** | v2 — spec 013 |
-| **FR-011** | Один шаг по нажатию буквы соседней клетки | **Must** | v2 — spec 013 |
-| **FR-012** | `generateLevel`: maze + label, INV-013, retry label → maze | **Must** | v2 — spec 013 |
-| **FR-013** | INV-013: у каждой клетки соседи с попарно разными буквами | **Must** | v2 — spec 013 |
+| **FR-010** | Статическая разметка: буква на каждой floor-клетке, unlocked pool | **Must** | done (spec 013) |
+| **FR-011** | Один шаг по нажатию буквы соседней клетки | **Must** | done (spec 013) |
+| **FR-012** | `generateLevel`: maze + label, INV-013, retry label → maze | **Must** | done (spec 013) |
+| **FR-013** | INV-013: у каждой клетки соседи с попарно разными буквами | **Must** | done (spec 013) |
 
 ## Нефункциональные требования
 
@@ -206,7 +206,7 @@
 
 | ID | User story | Источник dump | Примечание |
 |----|------------|---------------|------------|
-| **013-cell-letters** | US-013: буквы на клетках | dump 004 | **P0 pivot** — change 004, ADR-0008; supersede очереди |
+| ~~**013-cell-letters**~~ | US-013: буквы на клетках | dump 004 | **done** — change 004, ADR-0008 |
 | **008-session-stats** | US-008: статистика уровня + строка напечатанного | dump 003 п.3 | скорость, точность, ошибки, длина пути vs shortest |
 | **009-typing-curriculum** | US-009: учебный набор букв | dump 003 п.4 | pool букв живёт; очереди уходят в 013 |
 | **010-viewport-camera** | US-010: камера за игроком | dump 003 п.7 | когда maze > viewport |
