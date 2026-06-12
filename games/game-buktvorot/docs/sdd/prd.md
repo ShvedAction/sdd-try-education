@@ -207,7 +207,7 @@
 | ID | User story | Источник dump | Примечание |
 |----|------------|---------------|------------|
 | ~~**013-cell-letters**~~ | US-013: буквы на клетках | dump 004 | **done** — change 004, ADR-0008 |
-| **008-session-stats** | US-008: статистика уровня + строка напечатанного | dump 003 п.3 | скорость, точность, ошибки, длина пути vs shortest |
+| **008-session-stats** | US-008: статистика + retry/lives | dump 003 п.3 + dump 005 | **P0** — change 005 draft; лента, панель победы, retry same maze |
 | **009-typing-curriculum** | US-009: учебный набор букв | dump 003 п.4 | pool букв живёт; очереди уходят в 013 |
 | **010-viewport-camera** | US-010: камера за игроком | dump 003 п.7 | когда maze > viewport |
 | **011-rewards-meta** | US-011: награды, кастомизация | dump 003 п.5 | post-MVP |
@@ -219,5 +219,8 @@
 - [x] `[RESOLVED→004]` Пробел — 5-й символ curriculum с L1 (`ОАЛВ␠`), на всех уровнях; вместо `maxDegree` gate
 - [x] `[RESOLVED→004]` Модель: буквы на **всех** клетках; ход **по одной** соседней букве; не ввод всего пути
 - [x] `[RESOLVED→004]` Дубликат на соседях — **INV-013** + retry `labelMazeCells`
+- [x] `[RESOLVED→005]` RETRY: тот же level, maze в памяти
+- [x] `[RESOLVED→005]` Жизни: cap 5 + streak 5 → +1
+- [x] `[RESOLVED→005]` Stats MVP: TypedTrail + LevelStatsPanel (без WPM-графика)
 - [x] `[RESOLVED→009]` Набор букв: curriculum ОАЛВ → +2/level
 - [x] `[SUPERSEDED→004]` Очереди, пересчёт букв после хода, bump v2
