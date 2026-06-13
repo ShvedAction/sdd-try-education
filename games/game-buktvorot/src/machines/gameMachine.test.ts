@@ -45,7 +45,9 @@ function neighborChar(
   return cellLabels.get(toCellKey(pick))!;
 }
 
-function startActor(input = { sessionSeed: SESSION_SEED }) {
+function startActor(input: { sessionSeed: number; highestUnlockedLevel?: number } = {
+  sessionSeed: SESSION_SEED,
+}) {
   const actor = createActor(gameMachine, { input });
   actor.start();
   return actor;
@@ -82,6 +84,47 @@ describe('gameMachine', () => {
     for (const char of actor.getSnapshot().context.cellLabels.values()) {
       expect(allowed.has(char)).toBe(true);
     }
+  });
+
+  it('START uses highestUnlockedLevel from input', () => {
+    const actor = startActor({ sessionSeed: SESSION_SEED, highestUnlockedLevel: 3 });
+    expect(actor.getSnapshot().context.level).toBe(3);
+    expect(actor.getSnapshot().context.highestUnlockedLevel).toBe(3);
+
+    actor.send({ type: 'START' });
+    expect(actor.getSnapshot().context.level).toBe(3);
+  });
+
+  it('RESET_PROGRESS returns to level 1 idle', () => {
+    const actor = startActor({ sessionSeed: SESSION_SEED, highestUnlockedLevel: 5 });
+    actor.send({ type: 'RESET_PROGRESS' });
+    const snap = actor.getSnapshot();
+    expect(snap.matches('idle')).toBe(true);
+    expect(snap.context.level).toBe(1);
+    expect(snap.context.highestUnlockedLevel).toBe(1);
+  });
+
+  it('win bumps highestUnlockedLevel', () => {
+    const actor = createActor(gameMachine, {
+      input: { sessionSeed: SESSION_SEED },
+      snapshot: gameMachine.resolveState({
+        value: 'playing',
+        context: withFixtureLevel({
+          level: 2,
+          highestUnlockedLevel: 2,
+          position: { x: 4, y: 5 },
+        }),
+      }),
+    });
+    actor.start();
+    const char = neighborChar(
+      CORE_LOOP_MAZE,
+      CORE_LOOP_LABELS,
+      { x: 4, y: 5 },
+      CORE_LOOP_FINISH,
+    );
+    actor.send({ type: 'KEY_PRESSED', char });
+    expect(actor.getSnapshot().context.highestUnlockedLevel).toBe(3);
   });
 
   it('moves on neighbor letter', () => {

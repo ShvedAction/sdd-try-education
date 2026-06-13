@@ -11,6 +11,7 @@ export function createLevelContext(
   retrySalt = 0,
   status: GameStatus = 'playing',
   message?: string,
+  highestUnlockedLevel?: number,
 ): GameMachineContext {
   const { grid, start, finish, cellLabels, shortestPath } = generateLevel(
     level,
@@ -21,6 +22,7 @@ export function createLevelContext(
   return {
     status,
     level,
+    highestUnlockedLevel: highestUnlockedLevel ?? level,
     sessionSeed,
     retrySalt,
     lives: MAX_LIVES,

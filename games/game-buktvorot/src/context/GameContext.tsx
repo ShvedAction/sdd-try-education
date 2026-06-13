@@ -4,6 +4,7 @@ import { getNeighborHighlightChars } from '../lib/cells/getNeighborLetters';
 import { SPACE_CHAR } from '../lib/curriculum/curriculumOrder';
 import { getUnlockedLetters } from '../lib/curriculum/getUnlockedLetters';
 import { DEFAULT_SESSION_SEED } from '../lib/game/createInitialContext';
+import { clearProgress, loadProgress, mergeUnlock, saveProgress } from '../lib/storage/progressStorage';
 import { gameMachine } from '../machines/gameMachine';
 import { mapKeyToChar } from '../lib/keyboard/mapKeyToChar';
 import type { GameProps, GameContextValue, GameStatus } from '../types';
@@ -12,6 +13,7 @@ interface GameContextState extends GameContextValue {
   sendStart: () => void;
   sendRetry: () => void;
   sendNextLevel: () => void;
+  sendResetProgress: () => void;
   dismissBootcamp: () => void;
 }
 
@@ -31,8 +33,12 @@ export function GameProvider({
   onComplete,
   seed,
 }: GameProps & { children: ReactNode }) {
-  const sessionSeed = seed ?? DEFAULT_SESSION_SEED;
-  const [state, send] = useMachine(gameMachine, { input: { sessionSeed } });
+  const saved = loadProgress();
+  const sessionSeed = seed ?? saved?.sessionSeed ?? DEFAULT_SESSION_SEED;
+  const highestUnlockedLevel = saved?.highestUnlockedLevel ?? 1;
+  const [state, send] = useMachine(gameMachine, {
+    input: { sessionSeed, highestUnlockedLevel },
+  });
   const [bootcampDismissed, setBootcampDismissed] = useState(false);
   const status = statusFromState(state);
   const acceptsKeys = state.matches('idle') || state.matches('playing');
@@ -68,8 +74,9 @@ export function GameProvider({
     }
     if (completedLevelRef.current === wonLevel) return;
     completedLevelRef.current = wonLevel;
+    saveProgress(mergeUnlock(loadProgress(), wonLevel, state.context.sessionSeed));
     onComplete?.({ completed: true, level: wonLevel });
-  }, [isWon, wonLevel, onComplete]);
+  }, [isWon, wonLevel, onComplete, state.context.sessionSeed]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -105,6 +112,10 @@ export function GameProvider({
     sendStart: () => send({ type: 'START' }),
     sendRetry: () => send({ type: 'RETRY' }),
     sendNextLevel: () => send({ type: 'NEXT_LEVEL' }),
+    sendResetProgress: () => {
+      clearProgress();
+      send({ type: 'RESET_PROGRESS' });
+    },
   };
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;

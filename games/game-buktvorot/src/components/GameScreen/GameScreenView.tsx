@@ -13,6 +13,7 @@ export interface GameScreenViewProps extends GameContextValue {
   onStart?: () => void;
   onRetry?: () => void;
   onNextLevel?: () => void;
+  onResetProgress?: () => void;
   onDismissBootcamp?: () => void;
 }
 
@@ -34,6 +35,7 @@ export function GameScreenView({
   onStart,
   onRetry,
   onNextLevel,
+  onResetProgress,
   showBootcamp = false,
   onDismissBootcamp,
 }: GameScreenViewProps) {
@@ -53,6 +55,16 @@ export function GameScreenView({
           )}
         </div>
         <div className={styles.headerActions}>
+          {onResetProgress && (
+            <button
+              type="button"
+              onClick={onResetProgress}
+              className={styles.resetButton}
+              title="Очистить localStorage и вернуться на уровень 1"
+            >
+              Сбросить прогресс
+            </button>
+          )}
           {status === 'idle' && onStart && (
             <button type="button" onClick={onStart} className={styles.startButton}>
               Старт

@@ -167,7 +167,7 @@
 | FR-003 | Коллизия со стеной без потери жизни | Must | v1 bump; **v2 N/A** (ход только на floor-соседа по букве) |
 | FR-004 | Неверный ввод: жизнь + блок 1 с | Must | v1 + v2 |
 | FR-005 | Процедурный лабиринт с гарантией пути | Must | v1 + v2 |
-| FR-006 | Сохранение лучшего результата / уровня localStorage | Should | backlog |
+| FR-006 | Сохранение лучшего результата / уровня localStorage | Should | spec **014-local-progress** (draft) |
 | FR-007 | Звук на success/bump `[TBD]` | Could | |
 | **FR-010** | Статическая разметка: буква на каждой floor-клетке, unlocked pool | **Must** | done (spec 013) |
 | **FR-011** | Один шаг по нажатию буквы соседней клетки | **Must** | done (spec 013) |
@@ -211,6 +211,7 @@
 | ~~**008-session-stats**~~ | US-008: статистика + retry/lives | dump 003 п.3 + dump 005 | **done** — change 005 |
 | **009-typing-curriculum** | US-009: учебный набор букв | dump 003 п.4 | pool букв живёт; очереди уходят в 013 |
 | ~~**010-viewport-camera**~~ | US-010: камера + рост сетки + стрелка | dump 006 | **done** — change 006 |
+| **014-local-progress** | FR-006: localStorage уровень | dump 007 | **draft** — plan ready |
 | **011-rewards-meta** | US-011: награды, кастомизация | dump 003 п.5 | post-MVP |
 | **012-quests-mechanics** | US-012: квесты, спеллы, блоки, ключи | dump 003 п.6 | post-MVP |
 

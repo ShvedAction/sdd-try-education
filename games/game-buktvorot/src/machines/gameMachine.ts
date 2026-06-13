@@ -11,6 +11,7 @@ import type { MazeGrid } from '../lib/maze/types';
 export interface GameMachineContext {
   status: GameStatus;
   level: number;
+  highestUnlockedLevel: number;
   sessionSeed: number;
   retrySalt: number;
   lives: number;
@@ -29,19 +30,38 @@ export type GameMachineEvent =
   | { type: 'START' }
   | { type: 'KEY_PRESSED'; char: string }
   | { type: 'RETRY' }
-  | { type: 'NEXT_LEVEL' };
+  | { type: 'NEXT_LEVEL' }
+  | { type: 'RESET_PROGRESS' };
 
 export interface GameMachineInput {
   sessionSeed: number;
+  highestUnlockedLevel?: number;
+}
+
+function startLevel(context: GameMachineContext): number {
+  return context.highestUnlockedLevel;
+}
+
+function withUnlockOnWin(
+  context: GameMachineContext,
+  patch: Partial<GameMachineContext>,
+): Partial<GameMachineContext> {
+  const completedLevel = patch.level ?? context.level;
+  return {
+    ...patch,
+    highestUnlockedLevel: Math.max(context.highestUnlockedLevel, completedLevel + 1),
+  };
 }
 
 function playingContextFromIdle(context: GameMachineContext) {
+  const level = startLevel(context);
   return createLevelContext(
-    1,
+    level,
     context.sessionSeed,
     0,
     'playing',
-    levelStartMessage(1),
+    levelStartMessage(level),
+    context.highestUnlockedLevel,
   );
 }
 
@@ -92,6 +112,7 @@ export const gameMachine = setup({
   context: ({ input }) =>
     createInitialContext(
       input.sessionSeed ?? DEFAULT_SESSION_SEED,
+      input.highestUnlockedLevel ?? 1,
       'idle',
       'Нажми «Старт» или букву на соседней клетке',
     ),
@@ -100,22 +121,26 @@ export const gameMachine = setup({
       on: {
         START: {
           target: 'playing',
-          actions: assign(({ context }) =>
-            createLevelContext(
-              1,
+          actions: assign(({ context }) => {
+            const level = startLevel(context);
+            return createLevelContext(
+              level,
               context.sessionSeed,
               0,
               'playing',
-              levelStartMessage(1),
-            ),
-          ),
+              levelStartMessage(level),
+              context.highestUnlockedLevel,
+            );
+          }),
         },
         KEY_PRESSED: [
           {
             guard: 'idleKeyToWon',
             target: 'won',
             actions: assign(({ context, event }) =>
-              event.type === 'KEY_PRESSED' ? resolveIdleKeyPress(context, event.char).patch : {},
+              event.type === 'KEY_PRESSED'
+                ? withUnlockOnWin(context, resolveIdleKeyPress(context, event.char).patch)
+                : {},
             ),
           },
           {
@@ -143,7 +168,10 @@ export const gameMachine = setup({
             target: 'won',
             actions: assign(({ context, event }) =>
               event.type === 'KEY_PRESSED'
-                ? resolvePlayingKeyPress(context, event.char).patch
+                ? withUnlockOnWin(
+                    context,
+                    resolvePlayingKeyPress(context, event.char).patch,
+                  )
                 : {},
             ),
           },
@@ -206,6 +234,7 @@ export const gameMachine = setup({
               0,
               'playing',
               levelStartMessage(nextLevel),
+              context.highestUnlockedLevel,
             );
           }),
         },
@@ -218,6 +247,19 @@ export const gameMachine = setup({
           actions: assign(({ context }) => createRetryContext(context)),
         },
       },
+    },
+  },
+  on: {
+    RESET_PROGRESS: {
+      target: '.idle',
+      actions: assign(({ context }) =>
+        createInitialContext(
+          context.sessionSeed,
+          1,
+          'idle',
+          'Нажми «Старт» или букву на соседней клетке',
+        ),
+      ),
     },
   },
 });

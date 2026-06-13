@@ -9,14 +9,17 @@ export const DEFAULT_SESSION_SEED = 42;
 
 export function createInitialContext(
   sessionSeed: number = DEFAULT_SESSION_SEED,
+  highestUnlockedLevel = 1,
   status: GameStatus = 'playing',
   message?: string,
 ): GameMachineContext {
-  const { grid, start, finish, cellLabels, shortestPath } = generateLevel(1, sessionSeed, 0);
+  const level = Math.max(1, highestUnlockedLevel);
+  const { grid, start, finish, cellLabels, shortestPath } = generateLevel(level, sessionSeed, 0);
 
   return {
     status,
-    level: 1,
+    level,
+    highestUnlockedLevel: level,
     sessionSeed,
     retrySalt: 0,
     lives: MAX_LIVES,
@@ -31,7 +34,7 @@ export function createInitialContext(
       message ??
       (status === 'idle'
         ? 'Нажми «Старт» или букву на соседней клетке'
-        : levelStartMessage(1)),
+        : levelStartMessage(level)),
     lastPressedChar: null,
   };
 }
