@@ -51,7 +51,11 @@
 | `src/components/SpeedSparkline/` | Win-screen speed chart |
 | `src/components/LevelStatsPanel/` | Win screen stats |
 | `src/lib/game/formatKeyFeedback.ts` | «шаг» / wrong messages |
-| `src/lib/curriculum/` | CURRICULUM_ORDER (34), getUnlockedLetters |
+| `src/lib/locale/` | LocaleBundle, RU curriculum + lexicon |
+| `src/lib/vocabulary/` | pickPathLetterPlan, filterByPool |
+| `src/lib/level/embedSegmentsOnPath.ts` | Fixed segment letters on shortest path |
+| `src/lib/maze/hasPath.ts` | + `shortestPathCells` |
+| `src/lib/curriculum/` | re-export + `getUnlockedLetters(level, locale?)` |
 | `src/lib/keyboard/ycukenLayout.ts` | ЙЦУКЕН key positions; Space → `' '` |
 | `src/lib/keyboard/mapKeyToChar.ts` | Key → char |
 | `src/components/MazeView/` | Grid, player, cell letters, finish |

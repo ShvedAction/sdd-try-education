@@ -5,7 +5,7 @@
 **Change:** [changes/008-word-paths](../../changes/008-word-paths/) (draft)  
 **Зависит от:** `specs/013-cell-letters`, `specs/006-procedural-maze`  
 **Дата:** 2026-06-13  
-**Статус:** draft — для approval перед implement
+**Статус:** approved — 2026-06-13
 
 ## Overview
 

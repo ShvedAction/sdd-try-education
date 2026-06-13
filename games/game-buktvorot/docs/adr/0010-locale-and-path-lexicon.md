@@ -1,6 +1,6 @@
 # ADR-0010: Locale bundles and path lexicon
 
-**Статус:** proposed  
+**Статус:** accepted  
 **Дата:** 2026-06-13  
 **Связано:** spec 015, dump 008, ADR-0007 (curriculum), ADR-0008 (cell letters)
 

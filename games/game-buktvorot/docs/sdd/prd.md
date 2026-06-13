@@ -241,7 +241,7 @@
 | **011-rewards-meta** | US-011: награды, кастомизация | dump 003 п.5 |
 | **012-quests-mechanics** | US-012: квесты, спеллы, блоки | dump 003 п.6 |
 | — | Плейтест + tune `mazeLevelConfig` | без spec, по feedback |
-| **015-word-paths** | Слова/сегменты на кратчайшем пути + locale RU | dump 008; **plan ready** |
+| ~~**015-word-paths**~~ | Слова/сегменты на кратчайшем пути + locale RU | **done** — change 008 |
 | **016-locale-en** | EN раскладка + locale bundle | dump 008; после 015 phase 1 |
 
 ## Open questions

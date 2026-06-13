@@ -2,7 +2,7 @@
 
 **ID:** changes/008-word-paths/  
 **Дата:** 2026-06-13  
-**Статус:** draft  
+**Статус:** implemented  
 **Источник:** `docs/brain-dumps/008-word-paths-and-locale.md`, PRD backlog 015  
 **Затрагивает:** `specs/015-word-paths`, `generateLevel`, `src/lib/locale/`, ADR-0010
 

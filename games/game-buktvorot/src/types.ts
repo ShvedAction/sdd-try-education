@@ -1,5 +1,6 @@
 import type { MazeGrid } from './lib/maze/types';
 import type { LevelSessionStats } from './lib/stats/levelSessionStats';
+import type { LocaleId } from './lib/locale/types';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -35,7 +36,7 @@ export interface GameResult {
 }
 
 export interface GameProps {
-  locale?: string;
+  locale?: LocaleId;
   difficulty?: 'easy' | 'normal' | 'hard';
   seed?: number;
   onProgress?: (progress: GameProgress) => void;

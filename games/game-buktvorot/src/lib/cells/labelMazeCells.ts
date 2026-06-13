@@ -29,11 +29,13 @@ function labelMazeCellsOnce(
   grid: MazeGrid,
   unlocked: readonly string[],
   labelSeed: number,
+  fixedLabels?: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, string> {
   const rng = createSeededRandom(labelSeed);
   const pool = [...unlocked];
-  const labels = new Map<string, string>();
-  const order = shuffle(getFloorCells(grid), rng);
+  const labels = new Map<string, string>(fixedLabels);
+  const freeCells = getFloorCells(grid).filter((cell) => !labels.has(toCellKey(cell)));
+  const order = shuffle(freeCells, rng);
 
   for (const cell of order) {
     const neighbors = getFloorNeighbors(grid, cell);
@@ -68,12 +70,13 @@ export function labelMazeCells(
   grid: MazeGrid,
   unlocked: readonly string[],
   labelSeed: number,
+  fixedLabels?: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, string> {
   if (unlocked.length === 0) throw new LabelingFailedError();
 
   for (let attempt = 0; attempt < LABEL_ATTEMPTS; attempt++) {
     try {
-      return labelMazeCellsOnce(grid, unlocked, labelSeed + attempt * 9973);
+      return labelMazeCellsOnce(grid, unlocked, labelSeed + attempt * 9973, fixedLabels);
     } catch (error) {
       if (error instanceof LabelingFailedError && attempt < LABEL_ATTEMPTS - 1) continue;
       throw error;

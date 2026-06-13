@@ -5,7 +5,7 @@
 **Change:** [changes/008-word-paths](../../changes/008-word-paths/)  
 **Brain dump:** [008-word-paths-and-locale](../../docs/brain-dumps/008-word-paths-and-locale.md)  
 **Дата:** 2026-06-13  
-**Статус:** draft — ожидает approval
+**Статус:** implemented — 2026-06-13
 
 ## Approach
 
