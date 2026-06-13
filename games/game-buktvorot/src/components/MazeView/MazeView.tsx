@@ -26,10 +26,10 @@ export function MazeView({
   const highlightSet = new Set(neighborHighlightChars);
 
   return (
-    <div className={styles.wrapper} data-testid="maze-view">
+    <div className={styles.root} data-testid="maze-view">
       <div
         className={styles.grid}
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${cols}, var(--maze-cell-size, 52px))` }}
       >
         {grid.map((row, y) =>
           row.map((cell, x) => {
@@ -67,8 +67,8 @@ export function MazeView({
       <div
         className={styles.overlay}
         style={{
-          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-          gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${cols}, var(--maze-cell-size, 52px))`,
+          gridTemplateRows: `repeat(${rows}, var(--maze-cell-size, 52px))`,
         }}
       >
         {grid.map((row, y) =>

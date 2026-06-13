@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { assertLabelingInvariant } from '../../lib/cells/assertLabelingInvariant';
 import { generateLevel } from '../../lib/level/generateLevel';
-import { MazeView } from '../MazeView/MazeView';
+import { MazeViewport } from '../MazeViewport/MazeViewport';
 import { cellHighlightProps } from '../../storybook/cellLettersStoryHelpers';
 import styles from './LabelingPlayground.module.css';
 
@@ -54,7 +54,7 @@ export function LabelingPlayground() {
       )}
       {error && <div className={styles.error}>{error}</div>}
       {result && highlights && (
-        <MazeView
+        <MazeViewport
           grid={result.grid}
           position={result.start}
           finishPosition={result.finish}

@@ -5,7 +5,7 @@ import { KeyboardMap } from '../KeyboardMap/KeyboardMap';
 import { LevelCompletePanel } from '../LevelCompletePanel/LevelCompletePanel';
 import { LevelStartOverlay } from '../LevelStartOverlay/LevelStartOverlay';
 import { LivesIndicator } from '../LivesIndicator/LivesIndicator';
-import { MazeView } from '../MazeView/MazeView';
+import { MazeViewport } from '../MazeViewport/MazeViewport';
 import { TypedTrail } from '../TypedTrail/TypedTrail';
 import styles from './GameScreenView.module.css';
 
@@ -70,7 +70,7 @@ export function GameScreenView({
       <div className={styles.grid}>
         <div className={styles.mazeColumn}>
           <div className={styles.mazeWrap}>
-            <MazeView
+            <MazeViewport
               grid={grid}
               position={position}
               cellLabels={cellLabels}

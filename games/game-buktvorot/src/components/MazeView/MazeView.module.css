@@ -1,14 +1,7 @@
-.wrapper {
+.root {
   position: relative;
-  margin-left: auto;
-  margin-right: auto;
-  width: 100%;
-  max-width: 28rem;
-  border-radius: 0.75rem;
-  border: 4px solid #334155;
-  background: #f8fafc;
   padding: 0.5rem;
-  overflow: visible;
+  background: #f8fafc;
 }
 
 .grid {
@@ -19,7 +12,8 @@
 
 .cell {
   position: relative;
-  aspect-ratio: 1;
+  width: var(--maze-cell-size, 52px);
+  height: var(--maze-cell-size, 52px);
 }
 
 .cellWall {
@@ -38,7 +32,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(0.75rem, 2.8vw, 1.35rem);
+  font-size: var(--maze-letter-size, 1.25rem);
   font-weight: 700;
   color: #334155;
   pointer-events: none;
@@ -93,4 +87,3 @@
   font-size: 1.125rem;
   font-weight: 700;
 }
-

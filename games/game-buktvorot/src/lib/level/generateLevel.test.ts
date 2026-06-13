@@ -5,8 +5,15 @@ import { generateLevel } from './generateLevel';
 describe('generateLevel', () => {
   it('produces maze + labels for level 1', () => {
     const level = generateLevel(1, 42);
+    expect(level.grid.length).toBe(15);
     expect(level.cellLabels.size).toBeGreaterThan(0);
     expect(assertLabelingInvariant(level.grid, level.cellLabels)).toBe(true);
+  });
+
+  it('grows grid size with level', () => {
+    const l1 = generateLevel(1, 42);
+    const l3 = generateLevel(3, 42);
+    expect(l3.grid.length).toBeGreaterThan(l1.grid.length);
   });
 
   it('is deterministic for same inputs', () => {

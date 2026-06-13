@@ -3,6 +3,7 @@ import { hashLevelSeed } from '../cells/hashLevelSeed';
 import { labelMazeCells, LabelingFailedError } from '../cells/labelMazeCells';
 import { deriveLevelSeed } from '../maze/deriveLevelSeed';
 import { generateMaze } from '../maze/generateMaze';
+import { getMazeGridSize } from '../maze/getMazeGridSize';
 import { getMinPathLength } from '../maze/getMinPathLength';
 import type { GeneratedMaze } from '../maze/types';
 
@@ -31,7 +32,10 @@ export function generateLevel(
 
   for (let tryM = 0; tryM < MAX_MAZE_RETRIES; tryM++) {
     const mazeSeed = hashLevelSeed(levelSeed, 'maze', tryM);
-    const maze = generateMaze(mazeSeed, { minPathLength });
+    const maze = generateMaze(mazeSeed, {
+      minPathLength,
+      size: getMazeGridSize(level),
+    });
 
     for (let tryL = 0; tryL < MAX_LABEL_RETRIES; tryL++) {
       const labelSeed = hashLevelSeed(levelSeed, 'label', tryL);

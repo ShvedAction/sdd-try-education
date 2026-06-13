@@ -26,6 +26,12 @@
 | `src/lib/maze/deriveLevelSeed.ts` | Seed per level |
 | `src/lib/maze/getMinPathLength.ts` | `12 + level * 2` |
 | `src/lib/level/generateLevel.ts` | maze + label; retry label → retry maze |
+| `src/lib/maze/mazeLevelConfig.ts` | Grid size, cell px, viewport (tunable) |
+| `src/lib/maze/getMazeGridSize.ts` | Level → maze side |
+| `src/lib/maze/computeCameraOffset.ts` | Camera pan |
+| `src/lib/maze/computeFinishIndicator.ts` | Finish edge arrow |
+| `src/components/MazeViewport/` | Viewport + camera + indicator |
+| `src/components/FinishEdgeIndicator/` | Chevron at viewport edge |
 | `src/lib/cells/labelMazeCells.ts` | Буква на каждой floor-клетке; INV-013 |
 | `src/lib/cells/assertLabelingInvariant.ts` | Соседи каждой клетки — разные буквы |
 | `src/lib/cells/getNeighborLetters.ts` | Буквы соседей для UI |
