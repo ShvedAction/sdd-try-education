@@ -241,6 +241,8 @@
 | **011-rewards-meta** | US-011: награды, кастомизация | dump 003 п.5 |
 | **012-quests-mechanics** | US-012: квесты, спеллы, блоки | dump 003 п.6 |
 | — | Плейтест + tune `mazeLevelConfig` | без spec, по feedback |
+| **015-word-paths** | Слова/сегменты на кратчайшем пути + подсказки | dump 008 |
+| **016-locale-en** | EN раскладка + locale bundle | dump 008; после 015 phase 1 |
 
 ## Open questions
 
@@ -254,4 +256,6 @@
 - [x] `[RESOLVED→009]` Набор букв: curriculum ОАЛВ → +2/level
 - [x] `[RESOLVED→006]` Размер сетки в `mazeLevelConfig`; камера; edge-стрелка
 - [x] `[RESOLVED→014]` localStorage: `highestUnlockedLevel`, save on won, reset button
-- [x] `[RESOLVED→008-v1.1]` WPM: текущая скорость (rolling window), средняя и график на победе
+- [x] `[RESOLVED→008-v1.1]` WPM: rolling speed + sparkline на победе
+- [x] `[RESOLVED→008-dump]` Слова/морфемы на пути с L1; только генерация, без смены геймплея
+- [x] `[RESOLVED→008-dump]` Progress localStorage per-locale при добавлении EN
