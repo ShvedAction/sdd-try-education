@@ -2,7 +2,7 @@
 
 **ID:** changes/007-local-progress/  
 **Дата:** 2026-06-13  
-**Статус:** draft  
+**Статус:** implemented  
 **Источник:** `docs/brain-dumps/007-local-progress.md`, PRD FR-006  
 **Затрагивает:** `specs/014-local-progress`, `GameProvider`, `docs/adr/0009-local-progress-storage.md`
 

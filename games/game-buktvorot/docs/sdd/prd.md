@@ -1,9 +1,9 @@
 # PRD: Букворот
 
-**Версия:** 2.0.0  
-**Дата:** 2026-06-11  
-**Статус:** approved (v2 implemented — spec 013, change 004)  
-**Changelog:** v2.1 static full-maze labels + пошаговый ход по соседней букве (уточнение 2026-06-11); v2.0 pivot change 004; v1.1.0 dump 003  
+**Версия:** 2.2.0  
+**Дата:** 2026-06-13  
+**Статус:** approved (MVP complete — specs 001–014)  
+**Changelog:** v2.2 — FR-006 localStorage (014), stats v1.1 WPM; v2.1 static full-maze labels; v2.0 pivot change 004  
 **Целевая возрастная группа:** 7–9 лет  
 **Пакет:** `@edu/game-buktvorot`
 
@@ -167,7 +167,7 @@
 | FR-003 | Коллизия со стеной без потери жизни | Must | v1 bump; **v2 N/A** (ход только на floor-соседа по букве) |
 | FR-004 | Неверный ввод: жизнь + блок 1 с | Must | v1 + v2 |
 | FR-005 | Процедурный лабиринт с гарантией пути | Must | v1 + v2 |
-| FR-006 | Сохранение лучшего результата / уровня localStorage | Should | spec **014-local-progress** (draft) |
+| FR-006 | Сохранение лучшего результата / уровня localStorage | Should | **done** — spec 014 |
 | FR-007 | Звук на success/bump `[TBD]` | Could | |
 | **FR-010** | Статическая разметка: буква на каждой floor-клетке, unlocked pool | **Must** | done (spec 013) |
 | **FR-011** | Один шаг по нажатию буквы соседней клетки | **Must** | done (spec 013) |
@@ -195,25 +195,52 @@
 
 **Acceptance criteria:**
 
-- [ ] Given desktop viewport, When играю, Then лабиринт и клавиатура видны без прокрутки к кнопке Старт
-- [ ] Given буквы на соседних клетках (v2) / головные очередей (v1 legacy), When смотрю на KeyboardMap, Then вижу подсвеченные физические клавиши
-- [ ] Given неверная буква, When ошибка, Then подсвечена нажатая клавиша
+- [x] Given desktop viewport, When играю, Then лабиринт и клавиатура видны без прокрутки к кнопке Старт
+- [x] Given буквы на соседних клетках, When смотрю на KeyboardMap, Then вижу подсвеченные физические клавиши
+- [x] Given неверная буква, When ошибка, Then подсвечена нажатая клавиша
 
-**Реализация:** `changes/002-playtest-few-levels` → затем merge в spec 001 или отдельный spec 007
+**Реализация:** `changes/002-playtest-few-levels`, `specs/010-viewport-camera`
 
-**Stories:** `KeyboardMap`, `GameScreen` — TwoColumn, LevelStartOverlay
+**Stories:** `KeyboardMap`, `GameScreen` — TwoColumn, LevelStartOverlay, `MazeViewport`
 
-## Backlog (следующие specs)
+#### US-008: Статистика уровня *(spec 008 + v1.1 WPM)*
 
-| ID | User story | Источник dump | Примечание |
-|----|------------|---------------|------------|
-| ~~**013-cell-letters**~~ | US-013: буквы на клетках | dump 004 | **done** — change 004, ADR-0008 |
-| ~~**008-session-stats**~~ | US-008: статистика + retry/lives | dump 003 п.3 + dump 005 | **done** — change 005 |
-| **009-typing-curriculum** | US-009: учебный набор букв | dump 003 п.4 | pool букв живёт; очереди уходят в 013 |
-| ~~**010-viewport-camera**~~ | US-010: камера + рост сетки + стрелка | dump 006 | **done** — change 006 |
-| **014-local-progress** | FR-006: localStorage уровень | dump 007 | **draft** — plan ready |
-| **011-rewards-meta** | US-011: награды, кастомизация | dump 003 п.5 | post-MVP |
-| **012-quests-mechanics** | US-012: квесты, спеллы, блоки, ключи | dump 003 п.6 | post-MVP |
+**Как** ученик, **я хочу** видеть ленту ввода, текущую скорость и итоги уровня, **чтобы** отслеживать прогресс.
+
+**Acceptance criteria:**
+
+- [x] Given `playing`, When печатаю, Then `TypedTrail` + текущая скорость (скользящее среднее)
+- [x] Given `won`, When смотрю панель, Then точность, шаги, средняя скорость, график скорости
+- [x] Given `lost`, When retry, Then тот же лабиринт и уровень
+
+**Spec:** [`008-session-stats`](../specs/008-session-stats/spec.md)
+
+#### US-009: Учебный набор букв
+
+**Как** ученик, **я хочу** постепенно знакомиться с новыми буквами, **чтобы** не перегружаться.
+
+- [x] Curriculum ОАЛВ + пробел с L1; +2 буквы за уровень; `CurriculumBadge` в header
+
+**Spec:** [`009-typing-curriculum`](../specs/009-typing-curriculum/spec.md)
+
+#### US-010: Камера и рост лабиринта
+
+- [x] Viewport следует за игроком; сетка растёт с уровнем; стрелка к off-screen финишу
+
+**Spec:** [`010-viewport-camera`](../specs/010-viewport-camera/spec.md)
+
+## Backlog (post-MVP)
+
+| ID | User story | Примечание |
+|----|------------|------------|
+| ~~013-cell-letters~~ | US-013 | **done** |
+| ~~008-session-stats~~ | US-008 MVP + v1.1 WPM | **done** |
+| ~~009-typing-curriculum~~ | US-009 | **done** |
+| ~~010-viewport-camera~~ | US-010 | **done** |
+| ~~014-local-progress~~ | FR-006 | **done** |
+| **011-rewards-meta** | US-011: награды, кастомизация | dump 003 п.5 |
+| **012-quests-mechanics** | US-012: квесты, спеллы, блоки | dump 003 п.6 |
+| — | Плейтест + tune `mazeLevelConfig` | без spec, по feedback |
 
 ## Open questions
 
@@ -226,3 +253,5 @@
 - [x] `[RESOLVED→005]` Stats MVP: TypedTrail + LevelStatsPanel (без WPM-графика)
 - [x] `[RESOLVED→009]` Набор букв: curriculum ОАЛВ → +2/level
 - [x] `[RESOLVED→006]` Размер сетки в `mazeLevelConfig`; камера; edge-стрелка
+- [x] `[RESOLVED→014]` localStorage: `highestUnlockedLevel`, save on won, reset button
+- [x] `[RESOLVED→008-v1.1]` WPM: текущая скорость (rolling window), средняя и график на победе

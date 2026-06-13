@@ -7,6 +7,7 @@ import { LevelStartOverlay } from '../LevelStartOverlay/LevelStartOverlay';
 import { LivesIndicator } from '../LivesIndicator/LivesIndicator';
 import { MazeViewport } from '../MazeViewport/MazeViewport';
 import { TypedTrail } from '../TypedTrail/TypedTrail';
+import { TypingSpeedIndicator } from '../TypingSpeedIndicator/TypingSpeedIndicator';
 import styles from './GameScreenView.module.css';
 
 export interface GameScreenViewProps extends GameContextValue {
@@ -94,7 +95,12 @@ export function GameScreenView({
             {status === 'idle' && <LevelStartOverlay onStart={onStart} />}
           </div>
 
-          {showTypedTrail && <TypedTrail entries={stats.typedLog} />}
+          {showTypedTrail && (
+            <>
+              <TypingSpeedIndicator entries={stats.typedLog} />
+              <TypedTrail entries={stats.typedLog} />
+            </>
+          )}
 
           {status === 'won' && onNextLevel ? (
             <LevelCompletePanel

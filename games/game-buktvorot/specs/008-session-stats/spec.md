@@ -5,7 +5,7 @@
 **Change:** [changes/005-session-stats-retry](../../changes/005-session-stats-retry/) (approved)  
 **Зависит от:** `specs/013-cell-letters`, `specs/002-finish`  
 **Дата:** 2026-06-12  
-**Статус:** implemented (2026-06-12)
+**Статус:** implemented (MVP 2026-06-12; v1.1 WPM 2026-06-13)
 
 ## Overview
 
@@ -51,8 +51,9 @@
 |----|-------|------|------|
 | REQ-008i | `won` | `LevelCompletePanel` | Блок `LevelStatsPanel`: шаги, ошибки, точность % |
 | REQ-008j | `won` | stats | Показать `shortestPath` и фактические `moves`; опционально «+N лишних шагов» |
-| REQ-008k | `won` | WPM | `[COULD]` символов/мин по `typedLog` timestamps — не блокер MVP |
-| REQ-008l | `won` | График скорости | `[OUT OF SCOPE MVP]` — backlog v1.1 |
+| REQ-008k | `won` | WPM | Средняя скорость (зн/мин) по всему `typedLog` |
+| REQ-008l | `won` | График скорости | `SpeedSparkline` по rolling series |
+| REQ-008l2 | `playing` | Текущая скорость | `TypingSpeedIndicator`; rolling window из `wpmConfig` |
 | REQ-008m | Child UX | Тексты | Простые формулировки, без «провал» |
 
 ### Functional — жизни
@@ -138,6 +139,8 @@ export interface LevelSessionStats {
 | Component | Ответственность |
 |-----------|-----------------|
 | `TypedTrail` | Горизонтальная лента символов |
+| `TypingSpeedIndicator` | Текущая скорость (rolling CPM) во время игры |
+| `SpeedSparkline` | Мини-график скорости на победе |
 | `LevelStatsPanel` | Цифры и короткие подписи на `won` |
 | `LivesIndicator` | `maxLives={MAX_LIVES}` |
 | `createRetryContext` | pure: сброс попытки без regenerate |
@@ -155,8 +158,7 @@ export interface LevelSessionStats {
 
 ## Out of scope
 
-- localStorage история сессий (FR-006)
-- График WPM по времени
+- localStorage история stats-сессий (только unlock в 014)
 - Кнопка «другой лабиринт» (`retrySalt++`) — отдельный change
 - Изменение правил wrong key (1 с блок) — остаётся из spec 001/013
 
@@ -164,7 +166,7 @@ export interface LevelSessionStats {
 
 - [x] `[APPROVAL]` Вариант жизней **A** (5 + streak 5)
 - [x] `[APPROVAL]` RETRY same maze in memory
-- [x] `[APPROVAL]` Stats MVP без WPM-графика
+- [x] `[APPROVAL]` Stats MVP без WPM-графика → v1.1 добавлен rolling + sparkline
 - [ ] `[ASSUMED]` Лента под лабиринтом на desktop; на узком — сворачиваемая
 - [ ] `[TBD]` Показывать ли +1 жизнь анимацией при streak bonus
 

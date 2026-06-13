@@ -3,6 +3,8 @@ import {
   formatAccuracyPercent,
   type LevelSessionStats,
 } from '../../lib/stats/levelSessionStats';
+import { formatCpm, sessionCpm } from '../../lib/stats/computeTypingSpeed';
+import { SpeedSparkline } from '../SpeedSparkline/SpeedSparkline';
 import styles from './LevelStatsPanel.module.css';
 
 export interface LevelStatsPanelProps {
@@ -12,12 +14,20 @@ export interface LevelStatsPanelProps {
 
 export function LevelStatsPanel({ stats, shortestPath }: LevelStatsPanelProps) {
   const extra = excessSteps(stats, shortestPath);
+  const cpm = sessionCpm(stats.typedLog);
 
   return (
     <div className={styles.panel} aria-label="Статистика уровня">
       <div className={styles.stat}>
         <span className={styles.label}>Точность</span>
         <span className={styles.value}>{formatAccuracyPercent(stats)}</span>
+      </div>
+      <div className={styles.stat}>
+        <span className={styles.label}>Скорость</span>
+        <span className={styles.value}>
+          {formatCpm(cpm)}
+          {cpm !== null && <span className={styles.unit}> зн/мин</span>}
+        </span>
       </div>
       <div className={styles.stat}>
         <span className={styles.label}>Ошибки</span>
@@ -34,6 +44,7 @@ export function LevelStatsPanel({ stats, shortestPath }: LevelStatsPanelProps) {
       {extra > 0 && (
         <p className={styles.hint}>На {extra} шаг{extra === 1 ? '' : extra < 5 ? 'а' : 'ов'} длиннее кратчайшего</p>
       )}
+      <SpeedSparkline entries={stats.typedLog} />
     </div>
   );
 }

@@ -45,8 +45,10 @@
 | `src/lib/game/createLevelContext.ts` | Level reset for NEXT_LEVEL |
 | `src/lib/game/createRetryContext.ts` | Same-maze retry after lost |
 | `src/lib/game/livesConfig.ts` | MAX_LIVES, streak restore |
-| `src/lib/stats/` | LevelSessionStats, recordKeyPress |
+| `src/lib/stats/` | LevelSessionStats, recordKeyPress, computeTypingSpeed, wpmConfig |
 | `src/components/TypedTrail/` | In-game typed symbol trail |
+| `src/components/TypingSpeedIndicator/` | Rolling CPM during play |
+| `src/components/SpeedSparkline/` | Win-screen speed chart |
 | `src/components/LevelStatsPanel/` | Win screen stats |
 | `src/lib/game/formatKeyFeedback.ts` | «шаг» / wrong messages |
 | `src/lib/curriculum/` | CURRICULUM_ORDER (34), getUnlockedLetters |
