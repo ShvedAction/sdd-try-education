@@ -95,6 +95,8 @@ export function GameProvider({
     cellLabels: state.context.cellLabels,
     neighborHighlightChars,
     highlightSpace,
+    stats: state.context.stats,
+    shortestPath: state.context.shortestPath,
     message: state.context.message,
     lastPressedChar: state.context.lastPressedChar,
     unlockedLetters: getUnlockedLetters(state.context.level),

@@ -1,4 +1,5 @@
 import type { MazeGrid } from './lib/maze/types';
+import type { LevelSessionStats } from './lib/stats/levelSessionStats';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
@@ -51,6 +52,8 @@ export interface GameContextValue {
   cellLabels: ReadonlyMap<string, string>;
   neighborHighlightChars: string[];
   highlightSpace: boolean;
+  stats: LevelSessionStats;
+  shortestPath: number;
   message: string;
   lastPressedChar: string | null;
   unlockedLetters: string[];

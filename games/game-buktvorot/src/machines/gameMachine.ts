@@ -2,7 +2,9 @@ import { assign, setup } from 'xstate';
 import { applyKeyPressOutcome } from '../lib/game/applyKeyPressOutcome';
 import { createInitialContext, DEFAULT_SESSION_SEED } from '../lib/game/createInitialContext';
 import { createLevelContext } from '../lib/game/createLevelContext';
+import { createRetryContext } from '../lib/game/createRetryContext';
 import { levelStartMessage } from '../lib/game/messages';
+import type { LevelSessionStats } from '../lib/stats/levelSessionStats';
 import type { GameStatus, Position } from '../types';
 import type { MazeGrid } from '../lib/maze/types';
 
@@ -13,9 +15,12 @@ export interface GameMachineContext {
   retrySalt: number;
   lives: number;
   position: Position;
+  startPosition: Position;
   finishPosition: Position;
+  shortestPath: number;
   cellLabels: ReadonlyMap<string, string>;
   grid: MazeGrid;
+  stats: LevelSessionStats;
   message: string;
   lastPressedChar: string | null;
 }
@@ -210,15 +215,7 @@ export const gameMachine = setup({
       on: {
         RETRY: {
           target: 'playing',
-          actions: assign(({ context }) =>
-            createLevelContext(
-              1,
-              context.sessionSeed,
-              context.retrySalt + 1,
-              'playing',
-              'Поехали снова!',
-            ),
-          ),
+          actions: assign(({ context }) => createRetryContext(context)),
         },
       },
     },

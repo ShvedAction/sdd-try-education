@@ -6,6 +6,7 @@ import { LevelCompletePanel } from '../LevelCompletePanel/LevelCompletePanel';
 import { LevelStartOverlay } from '../LevelStartOverlay/LevelStartOverlay';
 import { LivesIndicator } from '../LivesIndicator/LivesIndicator';
 import { MazeView } from '../MazeView/MazeView';
+import { TypedTrail } from '../TypedTrail/TypedTrail';
 import styles from './GameScreenView.module.css';
 
 export interface GameScreenViewProps extends GameContextValue {
@@ -25,6 +26,8 @@ export function GameScreenView({
   position,
   neighborHighlightChars,
   highlightSpace,
+  stats,
+  shortestPath,
   message,
   lastPressedChar,
   unlockedLetters,
@@ -37,6 +40,7 @@ export function GameScreenView({
   const showControls = status !== 'won';
   const wrongKeyChar = status === 'inputBlocked' ? lastPressedChar : null;
   const showNeighborHighlights = status === 'playing' || status === 'inputBlocked';
+  const showTypedTrail = status === 'playing' || status === 'inputBlocked';
 
   return (
     <div className={styles.shell}>
@@ -78,11 +82,15 @@ export function GameScreenView({
             {status === 'idle' && <LevelStartOverlay onStart={onStart} />}
           </div>
 
+          {showTypedTrail && <TypedTrail entries={stats.typedLog} />}
+
           {status === 'won' && onNextLevel ? (
             <LevelCompletePanel
               level={level}
               lives={lives}
               message={message}
+              stats={stats}
+              shortestPath={shortestPath}
               onNextLevel={onNextLevel}
             />
           ) : (

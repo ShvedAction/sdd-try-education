@@ -9,7 +9,9 @@ import {
 import { CORE_LOOP_LABELS } from '../../lib/maze/fixtures/coreLoopLabels';
 import { WIN_MESSAGE, levelStartMessage } from '../../lib/game/messages';
 import { getUnlockedLetters } from '../../lib/curriculum/getUnlockedLetters';
+import { MAX_LIVES } from '../../lib/game/livesConfig';
 import { generateLevel } from '../../lib/level/generateLevel';
+import { emptyLevelSessionStats } from '../../lib/stats/levelSessionStats';
 import { cellHighlightProps } from '../../storybook/cellLettersStoryHelpers';
 import { GameProvider } from '../../context/GameContext';
 import { GameScreen } from './GameScreen';
@@ -35,6 +37,8 @@ const fixtureMaze = {
 const storyDefaults = {
   lastPressedChar: null as string | null,
   unlockedLetters: getUnlockedLetters(1),
+  stats: emptyLevelSessionStats(),
+  shortestPath: 12,
 };
 
 function viewProps(
@@ -68,7 +72,7 @@ export const Idle: Story = {
       {...viewProps({
         status: 'idle',
         level: 1,
-        lives: 3,
+        lives: MAX_LIVES,
         position: proceduralLevel1.start,
         grid: proceduralLevel1.grid,
         finishPosition: proceduralLevel1.finish,
@@ -86,7 +90,7 @@ export const Playing: Story = {
       {...viewProps({
         status: 'playing',
         level: 1,
-        lives: 3,
+        lives: MAX_LIVES,
         position: { x: 2, y: 1 },
         message: 'Печатай буквы соседних клеток',
       })}
@@ -100,7 +104,7 @@ export const TwoColumnPlaying: Story = {
       {...viewProps({
         status: 'playing',
         level: 1,
-        lives: 3,
+        lives: MAX_LIVES,
         position: { x: 2, y: 1 },
         message: 'Двухколоночный layout — лабиринт слева, клавиатура справа',
       })}
@@ -115,7 +119,7 @@ export const CellLettersPlaying: Story = {
       {...viewProps({
         status: 'playing',
         level: 1,
-        lives: 3,
+        lives: MAX_LIVES,
         position: proceduralLevel1.start,
         grid: proceduralLevel1.grid,
         finishPosition: proceduralLevel1.finish,
@@ -132,7 +136,7 @@ export const CellLettersLevel1: Story = {
       {...viewProps({
         status: 'playing',
         level: 1,
-        lives: 3,
+        lives: MAX_LIVES,
         position: proceduralLevel1.start,
         grid: proceduralLevel1.grid,
         finishPosition: proceduralLevel1.finish,
@@ -150,7 +154,7 @@ export const LevelStartOverlay: Story = {
       {...viewProps({
         status: 'idle',
         level: 1,
-        lives: 3,
+        lives: MAX_LIVES,
         position: proceduralLevel1.start,
         grid: proceduralLevel1.grid,
         finishPosition: proceduralLevel1.finish,
@@ -168,7 +172,7 @@ export const NarrowViewport: Story = {
       {...viewProps({
         status: 'playing',
         level: 1,
-        lives: 3,
+        lives: MAX_LIVES,
         position: CORE_LOOP_START,
         message: 'Узкий экран — колонка',
       })}
@@ -183,7 +187,7 @@ export const ProceduralPlaying: Story = {
       {...viewProps({
         status: 'playing',
         level: 1,
-        lives: 3,
+        lives: MAX_LIVES,
         position: proceduralLevel1.start,
         grid: proceduralLevel1.grid,
         finishPosition: proceduralLevel1.finish,
@@ -215,7 +219,7 @@ export const MoveFeedback: Story = {
       {...viewProps({
         status: 'playing',
         level: 1,
-        lives: 3,
+        lives: MAX_LIVES,
         position: { x: 2, y: 1 },
         message: '«А» — шаг',
       })}
@@ -244,10 +248,43 @@ export const LevelComplete: Story = {
       {...viewProps({
         status: 'won',
         level: 1,
-        lives: 2,
+        lives: 4,
         position: CORE_LOOP_FINISH,
         message: WIN_MESSAGE,
         onNextLevel: () => {},
+        shortestPath: 10,
+        stats: {
+          ...emptyLevelSessionStats(),
+          moves: 10,
+          correctKeys: 10,
+        },
+      })}
+    />
+  ),
+};
+
+export const LevelCompleteWithStats: Story = LevelComplete;
+
+export const TypedTrailPlaying: Story = {
+  render: () => (
+    <GameScreenView
+      {...viewProps({
+        status: 'playing',
+        level: 1,
+        lives: MAX_LIVES,
+        position: { x: 2, y: 1 },
+        message: 'Печатай буквы соседних клеток',
+        stats: {
+          ...emptyLevelSessionStats(),
+          moves: 3,
+          correctKeys: 2,
+          wrongKeys: 1,
+          typedLog: [
+            { char: 'О', correct: true, atMs: 1 },
+            { char: 'А', correct: true, atMs: 2 },
+            { char: 'Я', correct: false, atMs: 3 },
+          ],
+        },
       })}
     />
   ),
@@ -260,7 +297,7 @@ export const WonThenNext: Story = {
         unlockedLetters: getUnlockedLetters(2),
         status: 'playing',
         level: 2,
-        lives: 3,
+        lives: MAX_LIVES,
         position: proceduralLevel2.start,
         grid: proceduralLevel2.grid,
         finishPosition: proceduralLevel2.finish,

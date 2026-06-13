@@ -141,8 +141,9 @@
 
 **Acceptance criteria:**
 
-- [x] Given 3 жизни в начале, When неверная буква, Then −1 сердце
-- [x] Given 0 жизней, Then ободряющий retry
+- [x] Given 5 жизней в начале (spec 008), When неверная буква, Then −1 сердце
+- [x] Given 5 верных подряд, When streak milestone, Then +1 жизнь (до cap)
+- [x] Given 0 жизней, Then ободряющий retry **того же уровня**
 
 **Stories:** `LivesIndicator` — 3, 2, 1, 0
 
@@ -207,7 +208,7 @@
 | ID | User story | Источник dump | Примечание |
 |----|------------|---------------|------------|
 | ~~**013-cell-letters**~~ | US-013: буквы на клетках | dump 004 | **done** — change 004, ADR-0008 |
-| **008-session-stats** | US-008: статистика + retry/lives | dump 003 п.3 + dump 005 | **P0** — change 005 draft; лента, панель победы, retry same maze |
+| ~~**008-session-stats**~~ | US-008: статистика + retry/lives | dump 003 п.3 + dump 005 | **done** — change 005 |
 | **009-typing-curriculum** | US-009: учебный набор букв | dump 003 п.4 | pool букв живёт; очереди уходят в 013 |
 | **010-viewport-camera** | US-010: камера за игроком | dump 003 п.7 | когда maze > viewport |
 | **011-rewards-meta** | US-011: награды, кастомизация | dump 003 п.5 | post-MVP |

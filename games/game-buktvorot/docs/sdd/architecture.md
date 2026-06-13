@@ -37,6 +37,11 @@
 | `src/lib/game/applyKeyPressOutcome.ts` | Shared KEY_PRESSED outcome for machine |
 | `src/lib/game/createInitialContext.ts` | idle START / RETRY reset |
 | `src/lib/game/createLevelContext.ts` | Level reset for NEXT_LEVEL |
+| `src/lib/game/createRetryContext.ts` | Same-maze retry after lost |
+| `src/lib/game/livesConfig.ts` | MAX_LIVES, streak restore |
+| `src/lib/stats/` | LevelSessionStats, recordKeyPress |
+| `src/components/TypedTrail/` | In-game typed symbol trail |
+| `src/components/LevelStatsPanel/` | Win screen stats |
 | `src/lib/game/formatKeyFeedback.ts` | «шаг» / wrong messages |
 | `src/lib/curriculum/` | CURRICULUM_ORDER (34), getUnlockedLetters |
 | `src/lib/keyboard/ycukenLayout.ts` | ЙЦУКЕН key positions; Space → `' '` |

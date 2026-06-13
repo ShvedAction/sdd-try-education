@@ -1,6 +1,6 @@
 # Tasks: change 005 — документы (pre-implement)
 
-**Статус:** approved — implement spec 008
+**Статус:** implemented (2026-06-12)
 
 ## Phase 0: Approval
 
@@ -15,17 +15,17 @@
 - [x] `sdd-plan` → `plan.md`, `data-model.md`
 - [x] `sdd-tasks` → `tasks.md` (T001–T019)
 
-## Phase 2: Implement (preview)
+## Phase 2: Implement
 
-- [ ] `createRetryContext`, `startPosition`, `shortestPath` в context
-- [ ] Fix `gameMachine` RETRY
-- [ ] `LevelSessionStats` + hooks в `applyKeyPressOutcome`
-- [ ] `TypedTrail`, `LevelStatsPanel`
-- [ ] Lives streak restore, maxLives = 5
-- [ ] Tests + stories
+- [x] `createRetryContext`, `startPosition`, `shortestPath` в context
+- [x] Fix `gameMachine` RETRY
+- [x] `LevelSessionStats` + hooks в `applyKeyPressOutcome`
+- [x] `TypedTrail`, `LevelStatsPanel`
+- [x] Lives streak restore, maxLives = 5
+- [x] Tests + stories
 
 ## Phase 3: Archive
 
-- [ ] PRD US-008, FR-014…017
-- [ ] spec 002 delta merged
-- [ ] proposal → implemented
+- [x] PRD US-008, FR-014…017
+- [x] spec 002 delta merged (via spec 008)
+- [x] proposal → implemented

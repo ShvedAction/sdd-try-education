@@ -10,6 +10,8 @@ const meta: Meta<typeof LivesIndicator> = {
 export default meta;
 type Story = StoryObj<typeof LivesIndicator>;
 
+export const Lives5: Story = { args: { lives: 5 } };
+
 export const Lives3: Story = { args: { lives: 3 } };
 export const Lives2: Story = { args: { lives: 2 } };
 export const Lives1: Story = { args: { lives: 1 } };

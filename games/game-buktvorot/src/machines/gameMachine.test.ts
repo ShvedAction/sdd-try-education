@@ -3,8 +3,10 @@ import { createActor } from 'xstate';
 import { getFloorNeighbors } from '../lib/cells/getFloorNeighbors';
 import { toCellKey } from '../lib/cells/cellKey';
 import { getUnlockedLetters } from '../lib/curriculum/getUnlockedLetters';
+import { MAX_LIVES, STREAK_FOR_LIFE } from '../lib/game/livesConfig';
 import { createLevelContext } from '../lib/game/createLevelContext';
 import { WIN_MESSAGE } from '../lib/game/messages';
+import { emptyLevelSessionStats } from '../lib/stats/levelSessionStats';
 import {
   CORE_LOOP_FINISH,
   CORE_LOOP_MAZE,
@@ -23,6 +25,9 @@ function withFixtureLevel(overrides: Record<string, unknown> = {}) {
     finishPosition: CORE_LOOP_FINISH,
     position: { ...CORE_LOOP_START },
     cellLabels: CORE_LOOP_LABELS,
+    startPosition: { ...CORE_LOOP_START },
+    shortestPath: 12,
+    stats: emptyLevelSessionStats(),
     ...overrides,
   };
 }
@@ -62,7 +67,7 @@ describe('gameMachine', () => {
     actor.send({ type: 'START' });
     const snap = actor.getSnapshot();
     expect(snap.matches('playing')).toBe(true);
-    expect(snap.context.lives).toBe(3);
+    expect(snap.context.lives).toBe(MAX_LIVES);
     expect(snap.context.position).toEqual({ x: 1, y: 1 });
     expect(snap.context.cellLabels.size).toBeGreaterThan(0);
     expect(hasPath(snap.context.grid, snap.context.position, snap.context.finishPosition)).toBe(
@@ -102,7 +107,7 @@ describe('gameMachine', () => {
     actor.send({ type: 'KEY_PRESSED', char: 'Я' });
 
     expect(actor.getSnapshot().matches('inputBlocked')).toBe(true);
-    expect(actor.getSnapshot().context.lives).toBe(2);
+    expect(actor.getSnapshot().context.lives).toBe(MAX_LIVES - 1);
 
     vi.advanceTimersByTime(1000);
     expect(actor.getSnapshot().matches('playing')).toBe(true);
@@ -176,15 +181,22 @@ describe('gameMachine', () => {
 
     const snap = actor.getSnapshot();
     expect(snap.matches('inputBlocked')).toBe(true);
-    expect(snap.context.lives).toBe(2);
+    expect(snap.context.lives).toBe(MAX_LIVES - 1);
   });
 
-  it('RETRY increments retrySalt and regenerates', () => {
+  it('RETRY keeps same level and maze', () => {
+    const lostContext = withFixtureLevel({
+      status: 'lost',
+      lives: 0,
+      level: 4,
+      retrySalt: 0,
+      position: { x: 3, y: 3 },
+    });
     const actor = createActor(gameMachine, {
       input: { sessionSeed: SESSION_SEED },
       snapshot: gameMachine.resolveState({
         value: 'lost',
-        context: withFixtureLevel({ status: 'lost', lives: 0, retrySalt: 0 }),
+        context: lostContext,
       }),
     });
     actor.start();
@@ -192,7 +204,35 @@ describe('gameMachine', () => {
 
     const snap = actor.getSnapshot();
     expect(snap.matches('playing')).toBe(true);
-    expect(snap.context.retrySalt).toBe(1);
-    expect(snap.context.level).toBe(1);
+    expect(snap.context.level).toBe(4);
+    expect(snap.context.retrySalt).toBe(0);
+    expect(snap.context.grid).toBe(lostContext.grid);
+    expect(snap.context.cellLabels).toBe(lostContext.cellLabels);
+    expect(snap.context.position).toEqual(CORE_LOOP_START);
+    expect(snap.context.lives).toBe(MAX_LIVES);
+    expect(snap.context.stats).toEqual(emptyLevelSessionStats());
+  });
+
+  it('restores a life after streak milestone', () => {
+    const actor = createActor(gameMachine, {
+      input: { sessionSeed: SESSION_SEED },
+      snapshot: gameMachine.resolveState({
+        value: 'playing',
+        context: withFixtureLevel({
+          lives: 3,
+          stats: {
+            ...emptyLevelSessionStats(),
+            correctStreak: STREAK_FOR_LIFE - 1,
+          },
+        }),
+      }),
+    });
+    actor.start();
+    const char = neighborChar(CORE_LOOP_MAZE, CORE_LOOP_LABELS, CORE_LOOP_START);
+    actor.send({ type: 'KEY_PRESSED', char });
+
+    const snap = actor.getSnapshot();
+    expect(snap.context.lives).toBe(4);
+    expect(snap.context.stats.correctStreak).toBe(0);
   });
 });

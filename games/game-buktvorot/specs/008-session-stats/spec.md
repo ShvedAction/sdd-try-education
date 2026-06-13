@@ -5,7 +5,7 @@
 **Change:** [changes/005-session-stats-retry](../../changes/005-session-stats-retry/) (approved)  
 **Зависит от:** `specs/013-cell-letters`, `specs/002-finish`  
 **Дата:** 2026-06-12  
-**Статус:** approved
+**Статус:** implemented (2026-06-12)
 
 ## Overview
 

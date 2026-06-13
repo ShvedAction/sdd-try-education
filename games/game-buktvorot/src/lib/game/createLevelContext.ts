@@ -1,6 +1,8 @@
 import { generateLevel } from '../level/generateLevel';
+import { emptyLevelSessionStats } from '../stats/levelSessionStats';
 import type { GameMachineContext } from '../../machines/gameMachine';
 import type { GameStatus } from '../../types';
+import { MAX_LIVES } from './livesConfig';
 import { levelStartMessage } from './messages';
 
 export function createLevelContext(
@@ -10,18 +12,25 @@ export function createLevelContext(
   status: GameStatus = 'playing',
   message?: string,
 ): GameMachineContext {
-  const { grid, start, finish, cellLabels } = generateLevel(level, sessionSeed, retrySalt);
+  const { grid, start, finish, cellLabels, shortestPath } = generateLevel(
+    level,
+    sessionSeed,
+    retrySalt,
+  );
 
   return {
     status,
     level,
     sessionSeed,
     retrySalt,
-    lives: 3,
+    lives: MAX_LIVES,
     position: { ...start },
+    startPosition: { ...start },
     finishPosition: { ...finish },
+    shortestPath,
     cellLabels,
     grid,
+    stats: emptyLevelSessionStats(),
     message: message ?? levelStartMessage(level),
     lastPressedChar: null,
   };

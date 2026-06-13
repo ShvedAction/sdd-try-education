@@ -2,7 +2,7 @@
 
 **ID:** changes/005-session-stats-retry/  
 **Дата:** 2026-06-12  
-**Статус:** approved (2026-06-12)  
+**Статус:** implemented (2026-06-12)  
 **Источник:** `docs/brain-dumps/005-session-stats-retry.md`, dump 003 п.3  
 **Затрагивает:** `docs/sdd/prd.md`, `specs/002-finish/spec.md`, `specs/008-session-stats/spec.md` (новый), `src/machines/gameMachine.ts`, UI победы/игры
 
