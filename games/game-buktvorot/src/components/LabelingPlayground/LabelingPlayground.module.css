@@ -26,3 +26,9 @@
 .error {
   color: #dc2626;
 }
+
+.viewNote {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #64748b;
+}

@@ -14,6 +14,8 @@ export interface MazeViewportProps {
   cellLabels: ReadonlyMap<string, string>;
   finishPosition: Position;
   neighborHighlightChars?: string[];
+  pathCellKeys?: ReadonlySet<string>;
+  segmentCellKeys?: ReadonlySet<string>;
 }
 
 export function MazeViewport({
@@ -22,6 +24,8 @@ export function MazeViewport({
   cellLabels,
   finishPosition,
   neighborHighlightChars = [],
+  pathCellKeys,
+  segmentCellKeys,
 }: MazeViewportProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
@@ -89,6 +93,8 @@ export function MazeViewport({
           cellLabels={cellLabels}
           finishPosition={finishPosition}
           neighborHighlightChars={neighborHighlightChars}
+          pathCellKeys={pathCellKeys}
+          segmentCellKeys={segmentCellKeys}
         />
       </div>
       {finishIndicator.visible && (

@@ -12,6 +12,10 @@ export interface MazeViewProps {
   cellLabels: ReadonlyMap<string, string>;
   finishPosition?: Position;
   neighborHighlightChars?: string[];
+  /** Storybook / debug: highlight shortest-path cells */
+  pathCellKeys?: ReadonlySet<string>;
+  /** Subset of path cells with embedded lexicon segments */
+  segmentCellKeys?: ReadonlySet<string>;
 }
 
 export function MazeView({
@@ -20,6 +24,8 @@ export function MazeView({
   cellLabels,
   finishPosition = CORE_LOOP_FINISH,
   neighborHighlightChars = [],
+  pathCellKeys,
+  segmentCellKeys,
 }: MazeViewProps) {
   const rows = grid.length;
   const cols = grid[0]?.length ?? 0;
@@ -34,13 +40,22 @@ export function MazeView({
         {grid.map((row, y) =>
           row.map((cell, x) => {
             const isFinish = finishPosition.x === x && finishPosition.y === y;
-            const label = cell === 'floor' ? cellLabels.get(toCellKey({ x, y })) : undefined;
+            const cellKey = toCellKey({ x, y });
+            const label = cell === 'floor' ? cellLabels.get(cellKey) : undefined;
             const isNeighborHighlight = label !== undefined && highlightSet.has(label);
+            const onPath = pathCellKeys?.has(cellKey) ?? false;
+            const onSegment = segmentCellKeys?.has(cellKey) ?? false;
+
+            const floorClass = onSegment
+              ? styles.cellFloorSegment
+              : onPath
+                ? styles.cellFloorPath
+                : styles.cellFloor;
 
             return (
               <div
                 key={`${x}-${y}`}
-                className={cell === 'wall' ? styles.cellWall : styles.cellFloor}
+                className={cell === 'wall' ? styles.cellWall : floorClass}
               >
                 {label !== undefined && (
                   <span

@@ -1,0 +1,90 @@
+.root {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  max-width: 56rem;
+}
+
+.header {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.metrics {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: #334155;
+}
+
+.pathBlock {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.subtitle {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.pathString {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+  line-height: 1.6;
+  word-break: break-all;
+  color: #0f172a;
+}
+
+.pathNote {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.segments ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.muted {
+  color: #64748b;
+}
+
+.mazeWrap {
+  overflow: auto;
+  max-height: 85vh;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+}
+
+.mazeViewportWrap {
+  max-width: 28rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+}
+
+.error {
+  color: #dc2626;
+  font-size: 0.875rem;
+}
