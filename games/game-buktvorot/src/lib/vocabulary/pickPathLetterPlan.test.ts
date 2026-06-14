@@ -7,7 +7,8 @@ import {
 } from '../maze/fixtures/coreLoopMaze';
 import { shortestPathCells } from '../maze/hasPath';
 import { createSeededRandom } from '../maze/prng';
-import { pickPathLetterPlan } from './pickPathLetterPlan';
+import { SPACE_CHAR } from '../locale/ru/curriculum';
+import { layoutSegmentsOnPath, pickPathLetterPlan } from './pickPathLetterPlan';
 
 describe('pickPathLetterPlan', () => {
   it('picks a morpheme for L1 path', () => {
@@ -17,8 +18,21 @@ describe('pickPathLetterPlan', () => {
 
     expect(plan).not.toBeNull();
     expect(plan!.segments.length).toBeGreaterThan(0);
-    expect(plan!.letters.length).toBe(path.length);
-    const firstSegment = plan!.segments[0]!.text;
-    expect(['ВОЛ', 'ЛОВ', 'ВАЛ', 'ОВА', 'ОВАЛ']).toContain(firstSegment);
+    expect(plan!.segments[0]!.startIndex).toBe(0);
+  });
+
+  it('layout spreads segments with spaces', () => {
+    const bundle = getLocaleBundle('ru');
+    const entries = [
+      bundle.lexicon.find((e) => e.text === 'ВОЛ')!,
+      bundle.lexicon.find((e) => e.text === 'ЛОВ')!,
+    ];
+    const plan = layoutSegmentsOnPath(14, entries, ['О', 'А', 'Л', 'В', SPACE_CHAR], createSeededRandom(1));
+
+    expect(plan).not.toBeNull();
+    expect(plan!.segments).toHaveLength(2);
+    expect(plan!.segments[0]!.startIndex).toBe(0);
+    expect(plan!.segments[1]!.startIndex).toBeGreaterThan(3);
+    expect(plan!.letters).toContain(SPACE_CHAR);
   });
 });

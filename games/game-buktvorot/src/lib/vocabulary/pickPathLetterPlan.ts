@@ -2,11 +2,14 @@ import { SPACE_CHAR } from '../locale/ru/curriculum';
 import type { LocaleBundle } from '../locale/types';
 import { getUnlockedLetters } from '../curriculum/getUnlockedLetters';
 import type { Position } from '../../types';
+import {
+  MAX_SEGMENT_PICK_ATTEMPTS,
+  minPathForSegmentCount,
+  targetSegmentCounts,
+} from './pathPlanConfig';
 import { isSegmentCompatibleWithPool } from './filterByPool';
 import { isPathLetterSequenceValid } from './isPathLetterSequenceValid';
 import type { LexiconEntry, PathLetterPlan, PathSegment } from './types';
-
-const MIN_PATH_FOR_TWO_SEGMENTS = 8;
 
 function shuffle<T>(items: T[], rng: () => number): T[] {
   const result = [...items];
@@ -20,7 +23,7 @@ function shuffle<T>(items: T[], rng: () => number): T[] {
 }
 
 function pickFiller(
-  previous: string,
+  previous: string | undefined,
   pool: readonly string[],
   rng: () => number,
 ): string | null {
@@ -29,70 +32,84 @@ function pickFiller(
   return candidates[Math.floor(rng() * candidates.length)]!;
 }
 
-function padToPathLength(
-  letters: string[],
-  pathLength: number,
-  pool: readonly string[],
-  rng: () => number,
-): string[] | null {
-  const result = [...letters];
-  while (result.length < pathLength) {
-    const prev = result[result.length - 1]!;
-    const filler = pickFiller(prev, pool, rng);
-    if (!filler) return null;
-    result.push(filler);
-  }
-  return isPathLetterSequenceValid(result) ? result : null;
+function distributeGaps(total: number, slots: number): number[] {
+  const base = Math.floor(total / slots);
+  let remainder = total % slots;
+  return Array.from({ length: slots }, () => {
+    const extra = remainder > 0 ? 1 : 0;
+    if (remainder > 0) remainder--;
+    return base + extra;
+  });
 }
 
-function buildPlan(
-  segmentEntries: LexiconEntry[],
+function pushFillerRun(
+  letters: string[],
+  count: number,
+  pool: readonly string[],
+  rng: () => number,
+): boolean {
+  for (let i = 0; i < count; i++) {
+    const f = pickFiller(letters[letters.length - 1], pool, rng);
+    if (!f) return false;
+    letters.push(f);
+  }
+  return true;
+}
+
+/** Place segments along path: SEG₀ at start, then ␠ gap SEG₁ ␠ … ␠ gap SEGₙ [trail]. */
+export function layoutSegmentsOnPath(
   pathLength: number,
+  entries: readonly LexiconEntry[],
   pool: readonly string[],
   rng: () => number,
 ): PathLetterPlan | null {
+  const n = entries.length;
+  if (n === 0) return null;
+
+  const mandatory =
+    entries.reduce((sum, e) => sum + e.text.length, 0) + Math.max(0, n - 1);
+  if (mandatory > pathLength) return null;
+
+  const free = pathLength - mandatory;
+  const gaps = distributeGaps(free, n);
+
   const letters: string[] = [];
   const segments: PathSegment[] = [];
 
-  for (let i = 0; i < segmentEntries.length; i++) {
-    if (i > 0) {
-      if (letters.length > 0 && letters[letters.length - 1] === SPACE_CHAR) {
-        // already spaced
-      } else {
-        letters.push(SPACE_CHAR);
-      }
-    }
-    const entry = segmentEntries[i]!;
+  for (let s = 0; s < n; s++) {
+    const entry = entries[s]!;
     segments.push({ text: entry.text, tier: entry.tier, startIndex: letters.length });
-    letters.push(...entry.text);
+
+    for (const ch of entry.text) {
+      if (letters.length > 0 && letters[letters.length - 1] === ch) return null;
+      letters.push(ch);
+    }
+
+    if (s < n - 1) {
+      if (letters[letters.length - 1] === SPACE_CHAR) return null;
+      letters.push(SPACE_CHAR);
+      if (!pushFillerRun(letters, gaps[s]!, pool, rng)) return null;
+    }
   }
 
-  const padded = padToPathLength(letters, pathLength, pool, rng);
-  if (!padded) return null;
+  if (!pushFillerRun(letters, gaps[n - 1]!, pool, rng)) return null;
+  if (letters.length !== pathLength) return null;
+  if (!isPathLetterSequenceValid(letters)) return null;
 
-  return { letters: padded, segments };
+  return { letters, segments };
 }
 
-function trySingleSegment(
-  entry: LexiconEntry,
-  pathLength: number,
-  pool: readonly string[],
+function pickEntryCombo(
+  candidates: LexiconEntry[],
+  count: number,
   rng: () => number,
-): PathLetterPlan | null {
-  if (entry.text.length > pathLength) return null;
-  return buildPlan([entry], pathLength, pool, rng);
-}
-
-function tryTwoSegments(
-  first: LexiconEntry,
-  second: LexiconEntry,
-  pathLength: number,
-  pool: readonly string[],
-  rng: () => number,
-): PathLetterPlan | null {
-  const minLen = first.text.length + 1 + second.text.length;
-  if (minLen > pathLength) return null;
-  return buildPlan([first, second], pathLength, pool, rng);
+): LexiconEntry[] {
+  const pool = shuffle(candidates, rng);
+  const picked: LexiconEntry[] = [];
+  for (let i = 0; i < count && i < pool.length; i++) {
+    picked.push(pool[i]!);
+  }
+  return picked;
 }
 
 export function pickPathLetterPlan(
@@ -112,21 +129,17 @@ export function pickPathLetterPlan(
   );
   if (candidates.length === 0) return null;
 
-  const shuffled = shuffle(candidates, rng);
+  for (const count of targetSegmentCounts(level, pathLength)) {
+    if (pathLength < minPathForSegmentCount(count)) continue;
+    if (candidates.length < count) continue;
 
-  if (pathLength >= MIN_PATH_FOR_TWO_SEGMENTS) {
-    for (const first of shuffled) {
-      for (const second of shuffled) {
-        if (first === second) continue;
-        const plan = tryTwoSegments(first, second, pathLength, pool, rng);
-        if (plan) return plan;
-      }
+    for (let attempt = 0; attempt < MAX_SEGMENT_PICK_ATTEMPTS; attempt++) {
+      const entries = pickEntryCombo(candidates, count, rng);
+      if (entries.length < count) continue;
+
+      const plan = layoutSegmentsOnPath(pathLength, entries, pool, rng);
+      if (plan) return plan;
     }
-  }
-
-  for (const entry of shuffled) {
-    const plan = trySingleSegment(entry, pathLength, pool, rng);
-    if (plan) return plan;
   }
 
   return null;

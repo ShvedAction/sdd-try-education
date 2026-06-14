@@ -15,7 +15,7 @@ import { embedSegmentsOnPath } from './embedSegmentsOnPath';
 
 export const MAX_LABEL_RETRIES = 20;
 export const MAX_MAZE_RETRIES = 5;
-export const MAX_PATH_PLAN_RETRIES = 8;
+export const MAX_PATH_PLAN_RETRIES = 24;
 
 export interface GeneratedLevel extends GeneratedMaze {
   cellLabels: ReadonlyMap<string, string>;
